@@ -1,20 +1,18 @@
-import 'package:chess_flutter/widgets/custom_button.dart';
-import 'package:chess_flutter/widgets/custom_textfield.dart';
+import 'package:chess_flutter/services/widgets/custom_button.dart';
+import 'package:chess_flutter/services/widgets/custom_textfield.dart';
 import 'package:flutter/material.dart';
 
-class SignUpScreen extends StatefulWidget {
-  static String routeName = '/signup';
-  const SignUpScreen({Key? key}) : super(key: key);
+class LoginScreen extends StatefulWidget {
+  static String routeName = '/login';
+  const LoginScreen({Key? key}) : super(key: key);
 
   @override
-  State<SignUpScreen> createState() => _SignUpScreenState();
+  State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _SignUpScreenState extends State<SignUpScreen> {
+class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController =
-      TextEditingController();
 
   void initState() {
     super.initState();
@@ -25,7 +23,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     super.dispose();
     _usernameController.dispose();
     _passwordController.dispose();
-    _confirmPasswordController.dispose();
   }
 
   @override
@@ -53,7 +50,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Text(
-                        "Create your Account",
+                        "Login to your Account",
                         style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -78,16 +75,26 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   SizedBox(
                     height: 14,
                   ),
-                  CustomTextField(
-                    controller: _confirmPasswordController,
-                    hintText: 'Confirm Password',
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        "Forgot Password",
+                        style: TextStyle(
+                            fontSize: 16,
+                            decorationThickness: 2.0,
+                            decoration: TextDecoration.underline,
+                            decorationColor: Color(0xFFDBDBDB),
+                            color: Color(0xFFDBDBDB)),
+                      ),
+                    ],
                   ),
                   SizedBox(
                     height: 34,
                   ),
                   CustomButton(
                     onTap: () {},
-                    text: 'Sign Up',
+                    text: 'Login',
                   ),
                   SizedBox(
                     height: 15,
@@ -96,9 +103,34 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        "Invalid Password and Confirm Password",
+                        "Invalid Username or Password",
                         style:
                             TextStyle(fontSize: 17, color: Color(0xFFFF0000)),
+                      ),
+                    ],
+                  ),
+                  SizedBox(
+                    height: 24,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        "Don’t have an account?",
+                        style:
+                            TextStyle(fontSize: 15, color: Color(0xFFFFFFFF)),
+                      ),
+                      SizedBox(
+                        width: 8,
+                      ),
+                      Text(
+                        "Sign Up",
+                        style: TextStyle(
+                            fontSize: 18,
+                            decorationThickness: 2.0,
+                            decoration: TextDecoration.underline,
+                            decorationColor: Color(0xFFDBDBDB),
+                            color: Color(0xFFDBDBDB)),
                       ),
                     ],
                   ),
