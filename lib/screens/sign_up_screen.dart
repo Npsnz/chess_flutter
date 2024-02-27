@@ -87,7 +87,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   CustomButton(
                     onTap: () {},
-                    text: 'Login',
+                    text: 'Sign Up',
                   ),
                   SizedBox(
                     height: 15,
