@@ -1,4 +1,5 @@
 import 'package:chess_flutter/screens/login_screen.dart';
+import 'package:chess_flutter/services/style/color.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -13,10 +14,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Chess',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
+      theme: ThemeData.dark().copyWith(scaffoldBackgroundColor: bgColor),
       home: const LoginScreen(),
     );
   }
