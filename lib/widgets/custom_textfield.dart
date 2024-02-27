@@ -18,12 +18,22 @@ class CustomTextField extends StatelessWidget {
       child: TextField(
         readOnly: isReadOnly,
         controller: controller,
+        style: TextStyle(
+          color: Color(0xFF000000), // Set the desired input text color
+        ),
+        cursorColor: Color(0xFF000000),
         decoration: InputDecoration(
           fillColor: Color(0xffD6D9E7),
           filled: true,
           hintText: hintText,
+          hintStyle: TextStyle(
+            color: Color(0xFF565656),
+          ),
           contentPadding: EdgeInsets.symmetric(vertical: 15, horizontal: 15),
-          border: OutlineInputBorder(
+          focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(
+              color: Color(0xFF565656), // Set the desired focused border color
+            ),
             borderRadius: BorderRadius.circular(7.0),
           ),
         ),

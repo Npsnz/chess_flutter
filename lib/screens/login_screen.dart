@@ -37,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   SizedBox(
-                    height: 28,
+                    height: 40,
                   ),
                   Image.asset(
                     "assets/images/logo.png",
@@ -110,7 +110,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                   ),
                   SizedBox(
-                    height: 28,
+                    height: 24,
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
