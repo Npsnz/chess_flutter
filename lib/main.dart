@@ -1,4 +1,4 @@
-import 'package:chess_flutter/views/login_screen.dart';
+import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:flutter/material.dart';
 
 void main() {
