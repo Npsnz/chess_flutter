@@ -1,8 +1,8 @@
 
-import 'package:chess_flutter/views/create_game_screen.dart';
-import 'package:chess_flutter/views/home_screen.dart';
-import 'package:chess_flutter/views/login_screen.dart';
-import 'package:chess_flutter/views/sign_up_screen.dart';
+import 'package:chess_flutter/screens/create_game_screen.dart';
+import 'package:chess_flutter/screens/home_screen.dart';
+import 'package:chess_flutter/screens/login_screen.dart';
+import 'package:chess_flutter/screens/sign_up_screen.dart';
 import 'package:chess_flutter/services/style/color.dart';
 import 'package:flutter/material.dart';
 

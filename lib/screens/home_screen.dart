@@ -2,7 +2,7 @@ import 'package:chess_flutter/services/style/color.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_text.dart';
 import 'package:chess_flutter/services/widgets/search_bar.dart';
-import 'package:chess_flutter/views/create_game_screen.dart';
+import 'package:chess_flutter/screens/create_game_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons/lucide_icons.dart';
