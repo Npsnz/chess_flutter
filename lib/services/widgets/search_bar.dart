@@ -14,4 +14,7 @@ class CustomSearchBar extends StatelessWidget {
   factory CustomSearchBar.searchRoomWidget() {
     return const CustomSearchBar(hintText: 'Search Room Number...',);
   }
+    factory CustomSearchBar.searchUserNameWidget() {
+    return const CustomSearchBar(hintText: 'Search by Username...',);
+  }
 }

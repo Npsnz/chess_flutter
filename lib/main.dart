@@ -1,4 +1,5 @@
 
+import 'package:chess_flutter/views/create_game_screen.dart';
 import 'package:chess_flutter/views/home_screen.dart';
 import 'package:chess_flutter/views/login_screen.dart';
 import 'package:chess_flutter/views/sign_up_screen.dart';
@@ -22,6 +23,9 @@ class MyApp extends StatelessWidget {
           bottomNavigationBarTheme: const BottomNavigationBarThemeData(
               backgroundColor: navigationBarBgColor)),
       home: const HomeScreen(),
+      routes: {
+        CreateRoomScreen.routeName :(context) => const CreateRoomScreen()
+      },
     );
   }
 }
