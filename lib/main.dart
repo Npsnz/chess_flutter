@@ -1,3 +1,4 @@
+import 'package:chess_flutter/views/game_screen.dart';
 import 'package:chess_flutter/views/login_screen.dart';
 import 'package:chess_flutter/views/sign_up_screen.dart';
 import 'package:chess_flutter/services/style/color.dart';
@@ -16,7 +17,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Chess',
       theme: ThemeData.dark().copyWith(scaffoldBackgroundColor: bgColor),
-      home: const SignUpScreen(),
+      home: const GameScreen(),
     );
   }
 }
