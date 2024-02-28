@@ -1,5 +1,6 @@
 import 'package:chess_flutter/services/style/color.dart';
-import 'package:chess_flutter/services/widgets/search_bar_widget.dart';
+import 'package:chess_flutter/services/widgets/custom_button.dart';
+import 'package:chess_flutter/services/widgets/search_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
@@ -16,7 +17,12 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    bottomNavPages = [const HomePage(), const FriendPage(), const MessagesPage(), const SettingsPage()];
+    bottomNavPages = [
+      const HomePage(),
+      const FriendPage(),
+      const MessagesPage(),
+      const SettingsPage()
+    ];
   }
 
   @override
@@ -57,11 +63,119 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
-        child: Column(children: [const SizedBox(height: 100,), SearchBarWidget().searchRoomWidget()],),
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(children: [
+            const SizedBox(
+              height: 130,
+            ),
+            CustomSearchBar.searchRoomWidget(),
+            const SizedBox(
+              height: 20,
+            ),
+            const Text(
+              "Remaining Game",
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(
+              height: 20,
+            ),
+            remainingGameItemListColumn(),
+            const SizedBox(
+              height: 25,
+            ),
+            CustomButton(onTap: () {}, text: "Create Game")
+          ]),
+        ),
       ),
     );
   }
+
+  Widget remainingGameItemListColumn() {
+    return SizedBox(
+      height: 510,
+      width: 370,
+      child: ListView(
+        children: [
+          remainingGameItem(),
+          const Divider(),
+          remainingGameItem(),
+          const Divider(),
+          remainingGameItem(),
+          const Divider(),
+          remainingGameItem(),
+          const Divider(),
+        ],
+      ),
+    );
+  }
+
+  Widget remainingGameItem() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        Image.asset(
+          "assets/images/w_default_chessboard.png",
+          scale: 3.75,
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "Room 404",
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(
+              height: 10,
+            ),
+            const Text("Martin (1800) vs Jessica (1600)"),
+            const Text("Classic | 10 minutes"),
+            const Text("3 Spectators"),
+            const SizedBox(
+              height: 10,
+            ),
+            Row(
+              children: [
+                TextButton(
+                  onPressed: () {},
+                  style: const ButtonStyle(
+                      backgroundColor:
+                          MaterialStatePropertyAll(Color(0xffD6D9E7)),
+                      fixedSize: MaterialStatePropertyAll(Size(80, 20))),
+                  child: const Text(
+                    "Join",
+                    style: TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 17),
+                  ),
+                ),
+                const SizedBox(
+                  width: 10,
+                ),
+                TextButton(
+                  onPressed: () {},
+                  style: const ButtonStyle(
+                      backgroundColor:
+                          MaterialStatePropertyAll(Color(0xffD6D9E7)),
+                      fixedSize: MaterialStatePropertyAll(Size(80, 20))),
+                  child: const Text(
+                    "Watch",
+                    style: TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 17),
+                  ),
+                )
+              ],
+            ),
+          ],
+        )
+      ],
+    );
+  }
 }
+
 class FriendPage extends StatefulWidget {
   const FriendPage({super.key});
 
@@ -72,7 +186,12 @@ class FriendPage extends StatefulWidget {
 class _FriendPageState extends State<FriendPage> {
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: Text("เพื่อน", style: TextStyle(fontSize: 100),),);
+    return const Scaffold(
+      body: Text(
+        "เพื่อน",
+        style: TextStyle(fontSize: 100),
+      ),
+    );
   }
 }
 
