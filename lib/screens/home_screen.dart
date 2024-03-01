@@ -508,7 +508,9 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           statisticSection(),
           TextButton(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.pop(context);
+            },
             style: ButtonStyle(
                 backgroundColor:
                     const MaterialStatePropertyAll(Color(0xffD6D9E7)),
