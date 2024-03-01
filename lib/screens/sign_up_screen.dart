@@ -3,7 +3,7 @@ import 'package:chess_flutter/services/widgets/custom_textfield.dart';
 import 'package:flutter/material.dart';
 
 class SignUpScreen extends StatefulWidget {
-  static String routeName = '/signup';
+  static String routeName = '/sign-up';
   const SignUpScreen({Key? key}) : super(key: key);
 
   @override

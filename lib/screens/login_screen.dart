@@ -1,4 +1,5 @@
 import 'package:chess_flutter/screens/home_screen.dart';
+import 'package:chess_flutter/screens/sign_up_screen.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
 import 'package:flutter/material.dart';
@@ -126,14 +127,17 @@ class _LoginScreenState extends State<LoginScreen> {
                       SizedBox(
                         width: 8,
                       ),
-                      Text(
-                        "Sign Up",
-                        style: TextStyle(
-                            fontSize: 18,
-                            decorationThickness: 2.0,
-                            decoration: TextDecoration.underline,
-                            decorationColor: Color(0xFFDBDBDB),
-                            color: Color(0xFFDBDBDB)),
+                      GestureDetector(
+                        onTap: () => {Navigator.pushNamed(context, SignUpScreen.routeName)},
+                        child: Text(
+                          "Sign Up",
+                          style: TextStyle(
+                              fontSize: 18,
+                              decorationThickness: 2.0,
+                              decoration: TextDecoration.underline,
+                              decorationColor: Color(0xFFDBDBDB),
+                              color: Color(0xFFDBDBDB)),
+                        ),
                       ),
                     ],
                   ),
