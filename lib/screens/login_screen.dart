@@ -16,13 +16,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final validator = (String? input) {
-    if (input == null || input.isEmpty) {
-      return "This Field is required";
-    } else {
-      return null;
-    }
-  };
+
+
 
   void initState() {
     super.initState();
@@ -34,6 +29,15 @@ class _LoginScreenState extends State<LoginScreen> {
     _usernameController.dispose();
     _passwordController.dispose();
   }
+
+  String? validator(String? input) { //validate input
+    if (input == null || input.isEmpty) {
+      return "This field must be filled";
+    } else {
+      return null;
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
