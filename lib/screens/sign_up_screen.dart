@@ -1,9 +1,10 @@
+import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
 import 'package:flutter/material.dart';
 
 class SignUpScreen extends StatefulWidget {
-  static String routeName = '/signup';
+  static String routeName = '/sign-up';
   const SignUpScreen({Key? key}) : super(key: key);
 
   @override
@@ -86,7 +87,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     height: 34,
                   ),
                   CustomButton(
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context,LoginScreen.routeName
+                      );
+                    },
                     text: 'Sign Up',
                   ),
                   SizedBox(
