@@ -13,8 +13,16 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final validator = (String? input) {
+    if (input == null || input.isEmpty) {
+      return "This Field is required";
+    } else {
+      return null;
+    }
+  };
 
   void initState() {
     super.initState();
@@ -34,7 +42,8 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Padding(
           padding: const EdgeInsets.all(32.0),
           child: Center(
-            child: Container(
+            child: Form(
+              key: _formKey,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -66,6 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   CustomTextField(
                     controller: _usernameController,
                     hintText: 'Username',
+                    validator: validator,
                   ),
                   const SizedBox(
                     height: 14,
@@ -73,6 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   CustomTextField(
                     controller: _passwordController,
                     hintText: 'Password',
+                    validator: validator,
                   ),
                   const SizedBox(
                     height: 14,
@@ -96,7 +107,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   CustomButton(
                     onTap: () {
-                      Navigator.pushNamed(context, HomeScreen.routeName);
+                      if(_formKey.currentState!.validate()){
+                        Navigator.pushNamed(context, HomeScreen.routeName);
+                      }
                     },
                     text: 'Login',
                   ),
@@ -108,8 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       Text(
                         "Invalid Username or Password",
-                        style:
-                            TextStyle(fontSize: 17, color: Color(0xFFFF0000)),
+                        style: TextStyle(fontSize: 17, color: Color(0xFFFF0000)),
                       ),
                     ],
                   ),
@@ -121,14 +133,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       const Text(
                         "Don’t have an account?",
-                        style:
-                            TextStyle(fontSize: 15, color: Color(0xFFFFFFFF)),
+                        style: TextStyle(fontSize: 15, color: Color(0xFFFFFFFF)),
                       ),
                       const SizedBox(
                         width: 8,
                       ),
                       GestureDetector(
-                        onTap: () => {Navigator.pushNamed(context, SignUpScreen.routeName)},
+                        onTap: () => {
+                          Navigator.pushNamed(context, SignUpScreen.routeName)
+                        },
                         child: const Text(
                           "Sign Up",
                           style: TextStyle(
