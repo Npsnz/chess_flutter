@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 class LoginScreen extends StatefulWidget {
   static String routeName = '/login';
-  const LoginScreen({Key? key}) : super(key: key);
+  const LoginScreen({super.key});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -38,17 +38,17 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  SizedBox(
+                  const SizedBox(
                     height: 40,
                   ),
                   Image.asset(
                     "assets/images/logo.png",
                     height: 350,
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 34,
                   ),
-                  Row(
+                  const Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Text(
@@ -60,24 +60,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 30,
                   ),
                   CustomTextField(
                     controller: _usernameController,
                     hintText: 'Username',
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 14,
                   ),
                   CustomTextField(
                     controller: _passwordController,
                     hintText: 'Password',
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 14,
                   ),
-                  Row(
+                  const Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Text(
@@ -91,7 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 34,
                   ),
                   CustomButton(
@@ -100,10 +100,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                     text: 'Login',
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 15,
                   ),
-                  Row(
+                  const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
@@ -113,23 +113,23 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 24,
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
+                      const Text(
                         "Don’t have an account?",
                         style:
                             TextStyle(fontSize: 15, color: Color(0xFFFFFFFF)),
                       ),
-                      SizedBox(
+                      const SizedBox(
                         width: 8,
                       ),
                       GestureDetector(
                         onTap: () => {Navigator.pushNamed(context, SignUpScreen.routeName)},
-                        child: Text(
+                        child: const Text(
                           "Sign Up",
                           style: TextStyle(
                               fontSize: 18,
