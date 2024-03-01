@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 class HomeScreen extends StatefulWidget {
+  static String routeName = "/home";
   const HomeScreen({super.key});
 
   @override
@@ -15,7 +16,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int indexBottomNav = 3;
+  int indexBottomNav = 0;
   List bottomNavPages = [];
   @override
   void initState() {

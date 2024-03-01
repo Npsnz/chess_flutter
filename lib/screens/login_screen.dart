@@ -1,3 +1,4 @@
+import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
 import 'package:flutter/material.dart';
@@ -93,7 +94,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     height: 34,
                   ),
                   CustomButton(
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(context, HomeScreen.routeName);
+                    },
                     text: 'Login',
                   ),
                   SizedBox(
