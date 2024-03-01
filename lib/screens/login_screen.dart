@@ -84,6 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _passwordController,
                     hintText: 'Password',
                     validator: validator,
+                    isObscure: true,
                   ),
                   const SizedBox(
                     height: 14,
@@ -106,9 +107,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     height: 34,
                   ),
                   CustomButton(
-                    onTap: () {
-                      if(_formKey.currentState!.validate()){
+                    onTap: () async {
+                      if (_formKey.currentState!.validate()) {
+
                         Navigator.pushNamed(context, HomeScreen.routeName);
+                        await Future.delayed(const Duration(microseconds: 10));
+                        _passwordController.clear();
+                        _usernameController.clear();
                       }
                     },
                     text: 'Login',
@@ -121,7 +126,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       Text(
                         "Invalid Username or Password",
-                        style: TextStyle(fontSize: 17, color: Color(0xFFFF0000)),
+                        style:
+                            TextStyle(fontSize: 17, color: Color(0xFFFF0000)),
                       ),
                     ],
                   ),
@@ -133,7 +139,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       const Text(
                         "Don’t have an account?",
-                        style: TextStyle(fontSize: 15, color: Color(0xFFFFFFFF)),
+                        style:
+                            TextStyle(fontSize: 15, color: Color(0xFFFFFFFF)),
                       ),
                       const SizedBox(
                         width: 8,

@@ -5,19 +5,21 @@ class CustomTextField extends StatelessWidget {
   final String hintText;
   final bool isReadOnly;
   final String? Function(String?)? validator;
+  final bool isObscure;
 
-  const CustomTextField({
-    super.key,
-    required this.controller,
-    required this.hintText,
-    this.isReadOnly = false,
-    this.validator
-  });
+  const CustomTextField(
+      {super.key,
+      required this.controller,
+      required this.hintText,
+      this.isReadOnly = false,
+      this.validator,
+      this.isObscure = false});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       child: TextFormField(
+        obscureText: isObscure,
         validator: validator,
         readOnly: isReadOnly,
         controller: controller,
