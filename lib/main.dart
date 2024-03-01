@@ -26,7 +26,8 @@ class MyApp extends StatelessWidget {
       routes: {
         CreateRoomScreen.routeName :(context) => const CreateRoomScreen(),
         HomeScreen.routeName :(context) => const HomeScreen(),
-        SignUpScreen.routeName: (context) => const SignUpScreen()
+        SignUpScreen.routeName: (context) => const SignUpScreen(),
+        LoginScreen.routeName: (context) => const LoginScreen()
       },
     );
   }
