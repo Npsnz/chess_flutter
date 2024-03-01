@@ -4,18 +4,21 @@ class CustomTextField extends StatelessWidget {
   final TextEditingController controller;
   final String hintText;
   final bool isReadOnly;
+  final String? Function(String?)? validator;
 
   const CustomTextField({
-    Key? key,
+    super.key,
     required this.controller,
     required this.hintText,
     this.isReadOnly = false,
-  }) : super(key: key);
+    this.validator
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      child: TextField(
+      child: TextFormField(
+        validator: validator,
         readOnly: isReadOnly,
         controller: controller,
         style: const TextStyle(
@@ -29,7 +32,8 @@ class CustomTextField extends StatelessWidget {
           hintStyle: const TextStyle(
             color: Color(0xFF565656),
           ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
           focusedBorder: OutlineInputBorder(
             borderSide: const BorderSide(
               color: Color(0xFF565656), // Set the desired focused border color
