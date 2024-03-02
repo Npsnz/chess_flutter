@@ -2,6 +2,7 @@ import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/sign_up_screen.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -17,8 +18,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-
-
   void initState() {
     super.initState();
   }
@@ -30,14 +29,14 @@ class _LoginScreenState extends State<LoginScreen> {
     _passwordController.dispose();
   }
 
-  String? validator(String? input) { //validate input
+  String? validator(String? input) {
+    //validate input
     if (input == null || input.isEmpty) {
       return "This field must be filled";
     } else {
       return null;
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -113,11 +112,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   CustomButton(
                     onTap: () async {
                       if (_formKey.currentState!.validate()) {
+                        var uid = await signInWithEmailAndPassword(
+                            _usernameController.text, _passwordController.text);
 
-                        Navigator.pushNamed(context, HomeScreen.routeName);
-                        await Future.delayed(const Duration(microseconds: 10));
-                        _passwordController.clear();
-                        _usernameController.clear();
+                        if (uid != null && context.mounted) {
+                          Navigator.pushNamed(context, HomeScreen.routeName);
+                          await Future.delayed(
+                              const Duration(microseconds: 10));
+                          _passwordController.clear();
+                          _usernameController.clear();
+                        }
                       }
                     },
                     text: 'Login',
@@ -172,5 +176,21 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
+  }
+
+  Future<String?> signInWithEmailAndPassword(
+      String email, String password) async {
+    try {
+      final credential = await FirebaseAuth.instance
+          .signInWithEmailAndPassword(email: email, password: password);
+      return credential.user?.uid;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found') {
+        print('No user found for that email.');
+      } else if (e.code == 'wrong-password') {
+        print('Wrong password provided for that user.');
+      }
+    }
+    return null;
   }
 }

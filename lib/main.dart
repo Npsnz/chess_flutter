@@ -7,13 +7,13 @@ import 'package:chess_flutter/services/style/color.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  initializeFirebase();
+  await initializeFirebase();
   runApp(const MyApp());
 }
 
-void initializeFirebase() async {
+Future<void> initializeFirebase() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );

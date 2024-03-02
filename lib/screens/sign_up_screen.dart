@@ -1,3 +1,4 @@
+import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
@@ -33,6 +34,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    BuildContext thisPage = context;
     return Scaffold(
       body: SingleChildScrollView(
         child: Padding(
@@ -119,7 +121,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             _usernameController.text,
                             _confirmPasswordController.text);
                         if (uid != null && context.mounted) {
-                          Navigator.pop(context);
+                          Navigator.pushNamedAndRemoveUntil(context, HomeScreen.routeName, (route) => route.settings.name == LoginScreen.routeName);
                         }
                       }
                     },
@@ -167,6 +169,4 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
     return null;
   }
-
-
 }
