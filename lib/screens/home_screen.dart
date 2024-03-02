@@ -1,10 +1,7 @@
-import 'package:chess_flutter/services/style/color.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
-import 'package:chess_flutter/services/widgets/custom_text.dart';
 import 'package:chess_flutter/services/widgets/search_bar.dart';
 import 'package:chess_flutter/screens/create_game_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -511,7 +508,9 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           statisticSection(),
           TextButton(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.pop(context);
+            },
             style: ButtonStyle(
                 backgroundColor:
                     const MaterialStatePropertyAll(Color(0xffD6D9E7)),
