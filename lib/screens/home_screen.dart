@@ -1,6 +1,8 @@
+import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/search_bar.dart';
 import 'package:chess_flutter/screens/create_game_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
@@ -508,8 +510,11 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           statisticSection(),
           TextButton(
-            onPressed: () {
-              Navigator.pop(context);
+            onPressed: () async {
+              await FirebaseAuth.instance.signOut();
+              if (context.mounted) {
+                Navigator.pushReplacementNamed(context, LoginScreen.routeName);
+              }
             },
             style: ButtonStyle(
                 backgroundColor:

@@ -116,7 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             _usernameController.text, _passwordController.text);
 
                         if (uid != null && context.mounted) {
-                          Navigator.pushNamed(context, HomeScreen.routeName);
+                          Navigator.pushReplacementNamed(context, HomeScreen.routeName);
                           await Future.delayed(
                               const Duration(microseconds: 10));
                           _passwordController.clear();
