@@ -34,7 +34,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    BuildContext thisPage = context;
     return Scaffold(
       body: SingleChildScrollView(
         child: Padding(
