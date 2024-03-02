@@ -2,8 +2,10 @@ import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide User;
 import 'package:flutter/material.dart';
+import 'package:chess_flutter/models/user.dart';
 
 class SignUpScreen extends StatefulWidget {
   static String routeName = '/sign-up';
@@ -120,7 +122,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             _usernameController.text,
                             _confirmPasswordController.text);
                         if (uid != null && context.mounted) {
-                          Navigator.pushNamedAndRemoveUntil(context, HomeScreen.routeName, (route) => route.settings.name == LoginScreen.routeName);
+                          var db = FirebaseFirestore.instance;
+                          final user = User(
+                              username: "JIMMY",
+                              totalGamesPlayed: 0,
+                              totalGamesWin: 0,
+                              totalGamesLose: 0);
+                          db
+                              .collection("users")
+                              .add(user.toMap())
+                              .then((DocumentReference doc) => print(doc.id));
+                          Navigator.pushNamedAndRemoveUntil(
+                              context,
+                              HomeScreen.routeName,
+                              (route) =>
+                                  route.settings.name == LoginScreen.routeName);
                         }
                       }
                     },
