@@ -1,6 +1,7 @@
 import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -112,9 +113,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     height: 34,
                   ),
                   CustomButton(
-                    onTap: () {
-                      if(_formKey.currentState!.validate()) {
-                        Navigator.pushNamed(context, LoginScreen.routeName);
+                    onTap: () async {
+                      if (_formKey.currentState!.validate()) {
+                        var uid = await createUserWithEmailAndPassword(
+                            _usernameController.text,
+                            _confirmPasswordController.text);
+                        if (uid != null && context.mounted) {
+                          Navigator.pop(context);
+                        }
                       }
                     },
                     text: 'Sign Up',
@@ -140,4 +146,27 @@ class _SignUpScreenState extends State<SignUpScreen> {
       ),
     );
   }
+
+  Future<String?> createUserWithEmailAndPassword(
+      String email, String password) async {
+    try {
+      final credential =
+          await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      return credential.user?.uid;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'weak-password') {
+        print('The password provided is too weak.');
+      } else if (e.code == 'email-already-in-use') {
+        print('The account already exists for that email.');
+      }
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+
 }

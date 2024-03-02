@@ -1,13 +1,22 @@
-
+import 'package:chess_flutter/firebase_options.dart';
 import 'package:chess_flutter/screens/create_game_screen.dart';
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/screens/sign_up_screen.dart';
 import 'package:chess_flutter/services/style/color.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  initializeFirebase();
   runApp(const MyApp());
+}
+
+void initializeFirebase() async {
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -24,8 +33,8 @@ class MyApp extends StatelessWidget {
               backgroundColor: navigationBarBgColor)),
       home: const LoginScreen(),
       routes: {
-        CreateRoomScreen.routeName :(context) => const CreateRoomScreen(),
-        HomeScreen.routeName :(context) => const HomeScreen(),
+        CreateRoomScreen.routeName: (context) => const CreateRoomScreen(),
+        HomeScreen.routeName: (context) => const HomeScreen(),
         SignUpScreen.routeName: (context) => const SignUpScreen(),
         LoginScreen.routeName: (context) => const LoginScreen()
       },
