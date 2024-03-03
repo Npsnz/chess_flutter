@@ -127,11 +127,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               username: "JIMMY",
                               totalGamesPlayed: 0,
                               totalGamesWin: 0,
-                              totalGamesLose: 0);
-                          db
-                              .collection("users")
-                              .add(user.toMap())
-                              .then((DocumentReference doc) => print(doc.id));
+                              totalGamesLose: 0,
+                              elo: 400,
+                              totalGamesDraw: 0);
+                          db.collection("users").doc(uid).set(user.toMap());
                           Navigator.pushNamedAndRemoveUntil(
                               context,
                               HomeScreen.routeName,
