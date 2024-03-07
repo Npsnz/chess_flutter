@@ -582,7 +582,9 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ),
         TextButton(
-          onPressed: () {},
+          onPressed: () {
+            showDialog(context: context, builder: (context) => AlertDialog(title: Text("KUY"),));
+          },
           style: const ButtonStyle(
               backgroundColor: MaterialStatePropertyAll(Color(0xffD6D9E7))),
           child: const Padding(
@@ -602,68 +604,73 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget statisticSection() {
     return Column(
-            children: [
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    LucideIcons.barChart2,
-                    size: 40,
-                  ),
-                  SizedBox(
-                    width: 5,
-                  ),
-                  Text(
-                    "Statistics",
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  )
-                ],
-              ),
-              const SizedBox(
-                height: 20,
-              ),
-              Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      createStatisticItem(
-                          103 + 2, 160 + 3, UserSessionManager.user.elo.toString(), "Highest Elo"),
-                      createStatisticItem(103 + 2, 94 + 3,
-                          UserSessionManager.user.totalGamesPlayed.toString(), "Games"),
-                      createStatisticItem(103 + 2, 94 + 3,
-                          UserSessionManager.user.totalGamesWin.toString(), "Wins")
-                    ],
-                  ),
-                  const SizedBox(
-                    height: 6,
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      createStatisticItem(
-                          103 + 2,
-                          160 + 3,
-                          UserSessionManager.user.totalGamesPlayed == 0
-                              ? "0%"
-                              : ((UserSessionManager.user.totalGamesWin / UserSessionManager.user.totalGamesPlayed) *
-                                          100)
-                                      .toStringAsFixed(2) +
-                                  "%",
-                          "Winrate"),
-                      createStatisticItem(103 + 2, 94 + 3,
-                          UserSessionManager.user.totalGamesDraw.toString(), "Draws"),
-                      createStatisticItem(103 + 2, 94 + 3,
-                          UserSessionManager.user.totalGamesLose.toString(), "Loses")
-                    ],
-                  ),
-                  const SizedBox(
-                    height: 20,
-                  )
-                ],
-              )
-            ],
-          );
+      children: [
+        const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              LucideIcons.barChart2,
+              size: 40,
+            ),
+            SizedBox(
+              width: 5,
+            ),
+            Text(
+              "Statistics",
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            )
+          ],
+        ),
+        const SizedBox(
+          height: 20,
+        ),
+        Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                createStatisticItem(103 + 2, 160 + 3,
+                    UserSessionManager.user.elo.toString(), "Highest Elo"),
+                createStatisticItem(
+                    103 + 2,
+                    94 + 3,
+                    UserSessionManager.user.totalGamesPlayed.toString(),
+                    "Games"),
+                createStatisticItem(103 + 2, 94 + 3,
+                    UserSessionManager.user.totalGamesWin.toString(), "Wins")
+              ],
+            ),
+            const SizedBox(
+              height: 6,
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                createStatisticItem(
+                    103 + 2,
+                    160 + 3,
+                    UserSessionManager.user.totalGamesPlayed == 0
+                        ? "0%"
+                        : ((UserSessionManager.user.totalGamesWin /
+                                        UserSessionManager
+                                            .user.totalGamesPlayed) *
+                                    100)
+                                .toStringAsFixed(2) +
+                            "%",
+                    "Winrate"),
+                createStatisticItem(103 + 2, 94 + 3,
+                    UserSessionManager.user.totalGamesDraw.toString(), "Draws"),
+                createStatisticItem(103 + 2, 94 + 3,
+                    UserSessionManager.user.totalGamesLose.toString(), "Loses")
+              ],
+            ),
+            const SizedBox(
+              height: 20,
+            )
+          ],
+        )
+      ],
+    );
   }
 
   Widget createStatisticItem(
