@@ -17,7 +17,8 @@ class UserSessionManager {
           .signInWithEmailAndPassword(email: email, password: password);
       var db = FirebaseFirestore.instance;
       _user = User.fromMap(
-          (await db.collection("users").doc(credential.user?.uid).get()).data()!);
+          (await db.collection("users").doc(credential.user?.uid).get())
+              .data()!);
     } on FirebaseAuthException catch (e) {
       if (e.code == 'user-not-found') {
         print('No user found for that email.');
@@ -58,6 +59,15 @@ class UserSessionManager {
     } catch (e) {
       print(e);
     }
+  }
+
+  static Future<void> updateUserData() async {
+    await FirebaseFirestore.instance
+        .collection("users")
+        .doc(FirebaseAuth.instance.currentUser?.uid)
+        .get()
+        .then(
+            (doc) => _user = User.fromMap(doc.data() as Map<String, dynamic>));
   }
 
   static get user => _user;

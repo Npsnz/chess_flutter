@@ -11,9 +11,9 @@ class User {
       {required String username,
       required int totalGamesPlayed,
       required int totalGamesWin,
-      required int totalGamesLose
-      ,required int elo
-      ,required int totalGamesDraw,
+      required int totalGamesLose,
+      required int elo,
+      required int totalGamesDraw,
       required List<dynamic> friends})
       : _username = username,
         _totalGamesPlayed = totalGamesPlayed,
@@ -28,8 +28,8 @@ class User {
         totalGamesPlayed: map["totalGamesPlayed"],
         totalGamesWin: map["totalGamesWin"],
         totalGamesLose: map["totalGamesLose"],
-        elo: map["elo"]
-        ,totalGamesDraw: map["totalGamesDraw"],
+        elo: map["elo"],
+        totalGamesDraw: map["totalGamesDraw"],
         friends: map["friends"]);
   }
   Map<String, dynamic> toMap() {
@@ -43,6 +43,22 @@ class User {
       "friends": _friends
     };
   }
+
+  Map<String, dynamic> getUserInfos() {
+    return {
+      "username": _username,
+      "totalGamesPlayed": _totalGamesPlayed,
+      "totalGamesWin": _totalGamesWin,
+      "totalGamesLose": _totalGamesLose,
+      "elo": _elo,
+      "totalGamesDraw": _totalGamesDraw,
+    };
+  }
+
+  Future<void> addFriend() async{
+    
+  }
+
   get username => _username;
   get totalGamesPlayed => _totalGamesPlayed;
   get totalGamesWin => _totalGamesWin;
@@ -50,5 +66,4 @@ class User {
   get elo => _elo;
   get totalGamesDraw => _totalGamesDraw;
   get friends => _friends;
-
 }

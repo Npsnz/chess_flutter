@@ -2,6 +2,7 @@ import 'dart:html';
 
 import 'package:chess_flutter/models/user.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
+import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/search_bar.dart';
 import 'package:chess_flutter/screens/create_game_screen.dart';
@@ -498,17 +499,6 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  late User user;
-  Future<void> getUserData() async {
-    await FirebaseFirestore.instance
-        .collection("users")
-        .doc(FirebaseAuth.instance.currentUser?.uid)
-        .get()
-        .then((value) {
-      user = User.fromMap(value.data() as Map<String, dynamic>);
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -551,87 +541,67 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget profileSection() {
-    return FutureBuilder(
-      future: getUserData(),
-      builder: (context, snapshot) { 
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
-        } else {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Image.asset(
+          "assets/images/Martin.png",
+          scale: 4,
+        ),
+        const SizedBox(
+          width: 10,
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Image.asset(
-                "assets/images/Martin.png",
-                scale: 4,
+              Text(
+                UserSessionManager.user.username,
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
               ),
               const SizedBox(
-                width: 10,
+                height: 15,
               ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      user.username,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 24),
-                    ),
-                    const SizedBox(
-                      height: 15,
-                    ),
-                    Row(
-                      children: [
-                        Image.asset(
-                          "assets/images/elo_icon.png",
-                          scale: 4,
-                        ),
-                        const SizedBox(
-                          width: 5,
-                        ),
-                        Text(
-                          user.elo.toString(),
-                          style: const TextStyle(fontSize: 18),
-                        )
-                      ],
-                    )
-                  ],
-                ),
-              ),
-              TextButton(
-                onPressed: () {},
-                style: const ButtonStyle(
-                    backgroundColor:
-                        MaterialStatePropertyAll(Color(0xffD6D9E7))),
-                child: const Padding(
-                  padding: EdgeInsets.fromLTRB(10, 0, 10, 0),
-                  child: Text(
-                    "Edit",
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 17),
+              Row(
+                children: [
+                  Image.asset(
+                    "assets/images/elo_icon.png",
+                    scale: 4,
                   ),
-                ),
+                  const SizedBox(
+                    width: 5,
+                  ),
+                  Text(
+                    UserSessionManager.user.elo.toString(),
+                    style: const TextStyle(fontSize: 18),
+                  )
+                ],
               )
             ],
-          );
-        }
-       },
+          ),
+        ),
+        TextButton(
+          onPressed: () {},
+          style: const ButtonStyle(
+              backgroundColor: MaterialStatePropertyAll(Color(0xffD6D9E7))),
+          child: const Padding(
+            padding: EdgeInsets.fromLTRB(10, 0, 10, 0),
+            child: Text(
+              "Edit",
+              style: TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 17),
+            ),
+          ),
+        )
+      ],
     );
   }
 
   Widget statisticSection() {
-    return FutureBuilder(
-      future: getUserData(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
-        } else {
-          return Column(
+    return Column(
             children: [
               const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -658,11 +628,11 @@ class _SettingsPageState extends State<SettingsPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       createStatisticItem(
-                          103 + 2, 160 + 3, user.elo.toString(), "Highest Elo"),
+                          103 + 2, 160 + 3, UserSessionManager.user.elo.toString(), "Highest Elo"),
                       createStatisticItem(103 + 2, 94 + 3,
-                          user.totalGamesPlayed.toString(), "Games"),
+                          UserSessionManager.user.totalGamesPlayed.toString(), "Games"),
                       createStatisticItem(103 + 2, 94 + 3,
-                          user.totalGamesWin.toString(), "Wins")
+                          UserSessionManager.user.totalGamesWin.toString(), "Wins")
                     ],
                   ),
                   const SizedBox(
@@ -674,17 +644,17 @@ class _SettingsPageState extends State<SettingsPage> {
                       createStatisticItem(
                           103 + 2,
                           160 + 3,
-                          user.totalGamesPlayed == 0
+                          UserSessionManager.user.totalGamesPlayed == 0
                               ? "0%"
-                              : ((user.totalGamesWin / user.totalGamesPlayed) *
+                              : ((UserSessionManager.user.totalGamesWin / UserSessionManager.user.totalGamesPlayed) *
                                           100)
                                       .toStringAsFixed(2) +
                                   "%",
                           "Winrate"),
                       createStatisticItem(103 + 2, 94 + 3,
-                          user.totalGamesDraw.toString(), "Draws"),
+                          UserSessionManager.user.totalGamesDraw.toString(), "Draws"),
                       createStatisticItem(103 + 2, 94 + 3,
-                          user.totalGamesLose.toString(), "Loses")
+                          UserSessionManager.user.totalGamesLose.toString(), "Loses")
                     ],
                   ),
                   const SizedBox(
@@ -694,9 +664,6 @@ class _SettingsPageState extends State<SettingsPage> {
               )
             ],
           );
-        }
-      },
-    );
   }
 
   Widget createStatisticItem(
