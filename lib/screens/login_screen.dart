@@ -1,5 +1,6 @@
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/sign_up_screen.dart';
+import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -112,10 +113,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   CustomButton(
                     onTap: () async {
                       if (_formKey.currentState!.validate()) {
-                        var uid = await signInWithEmailAndPassword(
+                        await UserSessionManager.signInWithEmailAndPassword(
                             _usernameController.text, _passwordController.text);
 
-                        if (uid != null && context.mounted) {
+                        if (UserSessionManager.user != null && context.mounted) {
                           Navigator.pushReplacementNamed(context, HomeScreen.routeName);
                           await Future.delayed(
                               const Duration(microseconds: 10));
@@ -176,21 +177,5 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
-  }
-
-  Future<String?> signInWithEmailAndPassword(
-      String email, String password) async {
-    try {
-      final credential = await FirebaseAuth.instance
-          .signInWithEmailAndPassword(email: email, password: password);
-      return credential.user?.uid;
-    } on FirebaseAuthException catch (e) {
-      if (e.code == 'user-not-found') {
-        print('No user found for that email.');
-      } else if (e.code == 'wrong-password') {
-        print('Wrong password provided for that user.');
-      }
-    }
-    return null;
   }
 }

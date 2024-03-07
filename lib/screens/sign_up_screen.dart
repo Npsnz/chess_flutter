@@ -1,5 +1,6 @@
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
+import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -118,19 +119,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   CustomButton(
                     onTap: () async {
                       if (_formKey.currentState!.validate()) {
-                        var uid = await createUserWithEmailAndPassword(
+                        await UserSessionManager.createUserWithEmailAndPassword(
                             _usernameController.text,
                             _confirmPasswordController.text);
-                        if (uid != null && context.mounted) {
-                          var db = FirebaseFirestore.instance;
-                          final user = User(
-                              username: "JIMMY",
-                              totalGamesPlayed: 0,
-                              totalGamesWin: 0,
-                              totalGamesLose: 0,
-                              elo: 400,
-                              totalGamesDraw: 0);
-                          db.collection("users").doc(uid).set(user.toMap());
+                        if (UserSessionManager.user != null && context.mounted) {
                           Navigator.pushNamedAndRemoveUntil(
                               context,
                               HomeScreen.routeName,
@@ -161,26 +153,5 @@ class _SignUpScreenState extends State<SignUpScreen> {
         ),
       ),
     );
-  }
-
-  Future<String?> createUserWithEmailAndPassword(
-      String email, String password) async {
-    try {
-      final credential =
-          await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      return credential.user?.uid;
-    } on FirebaseAuthException catch (e) {
-      if (e.code == 'weak-password') {
-        print('The password provided is too weak.');
-      } else if (e.code == 'email-already-in-use') {
-        print('The account already exists for that email.');
-      }
-    } catch (e) {
-      print(e);
-    }
-    return null;
   }
 }
