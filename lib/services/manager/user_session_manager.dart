@@ -70,5 +70,9 @@ class UserSessionManager {
             (doc) => _user = User.fromMap(doc.data() as Map<String, dynamic>));
   }
 
+  static void changeProfileImage(String url) {
+    
+  }
+
   static get user => _user;
 }

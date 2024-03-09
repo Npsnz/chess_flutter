@@ -10,6 +10,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide User;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import "package:image_picker/image_picker.dart";
+import 'package:chess_flutter/services/widgets/custom_profile_image.dart';
 
 class HomeScreen extends StatefulWidget {
   static String routeName = "/home";
@@ -544,10 +546,10 @@ class _SettingsPageState extends State<SettingsPage> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Image.asset(
+        CustomProfileImage(
+            image: Image.asset(
           "assets/images/Martin.png",
-          scale: 4,
-        ),
+        )),
         const SizedBox(
           width: 10,
         ),
@@ -583,6 +585,37 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         TextButton(
           onPressed: () {
+            showDialog(
+              context: context,
+              builder: (context) => AlertDialog(
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      child: Stack(
+                        children: [
+                          CustomProfileImage(
+                              image: Image.asset("assets/images/Martin.png")),
+                          const Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: Icon(
+                              Icons.add_a_photo,
+                            ),
+                          )
+                        ],
+                      ),
+                      onTap: () async {
+                        ImagePicker imagePicker = ImagePicker();
+                        XFile? file = await imagePicker.pickImage(
+                            source: ImageSource.camera);
+                        print(file?.path);
+                      },
+                    )
+                  ],
+                ),
+              ),
+            );
           },
           style: const ButtonStyle(
               backgroundColor: MaterialStatePropertyAll(Color(0xffD6D9E7))),
