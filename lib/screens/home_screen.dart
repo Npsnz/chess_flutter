@@ -583,7 +583,6 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         TextButton(
           onPressed: () {
-            showDialog(context: context, builder: (context) => AlertDialog(title: Text("KUY"),));
           },
           style: const ButtonStyle(
               backgroundColor: MaterialStatePropertyAll(Color(0xffD6D9E7))),
@@ -677,7 +676,8 @@ class _SettingsPageState extends State<SettingsPage> {
       double height, double width, String data, String title) {
     return Container(
       decoration: BoxDecoration(
-          color: Color(0xff21252D), borderRadius: BorderRadius.circular(12)),
+          color: const Color(0xff21252D),
+          borderRadius: BorderRadius.circular(12)),
       height: height,
       width: width,
       child: Center(
@@ -686,11 +686,11 @@ class _SettingsPageState extends State<SettingsPage> {
           children: [
             Text(
               data,
-              style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
             ),
             Text(
               title,
-              style: TextStyle(fontSize: 16),
+              style: const TextStyle(fontSize: 16),
             )
           ],
         ),

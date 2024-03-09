@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide User;
 
 class UserSessionManager {
-  static User? _user;
+  static User? _user = User(username: "JIMMY", totalGamesPlayed: 0, totalGamesWin: 0, totalGamesLose: 0, elo: 400, totalGamesDraw: 0, friends: []);
 
   static Future<void> logout() async {
     await FirebaseAuth.instance.signOut();
