@@ -267,69 +267,77 @@ class _FriendPageState extends State<FriendPage> {
   }
 
   Widget friendItem(String name, int elo) {
+    double width = MediaQuery.of(context).size.width;
+    double height = MediaQuery.of(context).size.height;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Image.asset(
-          "assets/images/$name.png",
-          scale: 4,
-        ),
-        const SizedBox(
-          width: 10,
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        Row(
           children: [
-            Text(
-              name,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            CustomProfileImage(image: Image.asset(
+              "assets/images/$name.png",
             ),
-            const SizedBox(
-              height: 15,
-            ),
+            height: width/6,width: width/6,),
             SizedBox(
-              width: 155,
-              child: Row(
-                children: [
-                  Image.asset(
-                    "assets/images/elo_icon.png",
-                    scale: 4,
-                  ),
-                  const SizedBox(
-                    width: 5,
-                  ),
-                  Text(elo.toString())
-                ],
-              ),
-            )
+              width: (width/50),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                ),
+                SizedBox(
+                  height: height/50,
+                ),
+                Row(
+                  children: [
+                    Image.asset(
+                      "assets/images/elo_icon.png",
+                      scale: 4,
+                    ),
+                    const SizedBox(
+                      width: 5,
+                    ),
+                    Text(elo.toString())
+                  ],
+                )
+              ],
+            ),
           ],
         ),
-        TextButton(
-          onPressed: () {},
-          style: const ButtonStyle(
-            backgroundColor: MaterialStatePropertyAll(Color(0xffD6D9E7)),
-          ),
-          child: const Padding(
-            padding: EdgeInsets.fromLTRB(10, 0, 10, 0),
-            child: Text(
-              "Match",
-              style: TextStyle(
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 17),
+        Row(
+          children: [
+            TextButton(
+              onPressed: () {},
+              style: const ButtonStyle(
+                backgroundColor: MaterialStatePropertyAll(Color(0xffD6D9E7)),
+              ),
+              child: const Padding(
+                padding: EdgeInsets.fromLTRB(5, 0, 5, 0),
+                child: Text(
+                  "Match",
+                  style: TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 17),
+                ),
+              ),
             ),
-          ),
-        ),
-        TextButton(
-            onPressed: () {},
-            style: const ButtonStyle(
-                padding:
-                    MaterialStatePropertyAll(EdgeInsets.fromLTRB(15, 0, 0, 0)),
-                minimumSize: MaterialStatePropertyAll(Size(0, 0))),
-            child: const Icon(
-              Icons.more_vert,
-              color: Colors.white,
-            ))
+            TextButton(
+                onPressed: () {},
+                style: const ButtonStyle(
+                    padding:
+                        MaterialStatePropertyAll(EdgeInsets.fromLTRB(15, 0, 0, 0)),
+                    minimumSize: MaterialStatePropertyAll(Size(0, 0))),
+                child: const Icon(
+                  Icons.more_vert,
+                  color: Colors.white,
+                )),
+          ],
+        )
       ],
     );
   }
