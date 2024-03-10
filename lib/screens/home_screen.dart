@@ -1,11 +1,16 @@
-import 'package:chess_flutter/services/style/color.dart';
+import 'package:chess_flutter/models/user.dart';
+import 'package:chess_flutter/screens/login_screen.dart';
+import 'package:chess_flutter/services/manager/firebase_storage_manager.dart';
+import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
-import 'package:chess_flutter/services/widgets/custom_text.dart';
 import 'package:chess_flutter/services/widgets/search_bar.dart';
 import 'package:chess_flutter/screens/create_game_screen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide User;
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import "package:image_picker/image_picker.dart";
+import 'package:chess_flutter/services/widgets/custom_profile_image.dart';
 
 class HomeScreen extends StatefulWidget {
   static String routeName = "/home";
@@ -262,69 +267,77 @@ class _FriendPageState extends State<FriendPage> {
   }
 
   Widget friendItem(String name, int elo) {
+    double width = MediaQuery.of(context).size.width;
+    double height = MediaQuery.of(context).size.height;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Image.asset(
-          "assets/images/$name.png",
-          scale: 4,
-        ),
-        const SizedBox(
-          width: 10,
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        Row(
           children: [
-            Text(
-              name,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            CustomProfileImage(image: Image.asset(
+              "assets/images/$name.png",
             ),
-            const SizedBox(
-              height: 15,
-            ),
+            height: width/6,width: width/6,),
             SizedBox(
-              width: 155,
-              child: Row(
-                children: [
-                  Image.asset(
-                    "assets/images/elo_icon.png",
-                    scale: 4,
-                  ),
-                  const SizedBox(
-                    width: 5,
-                  ),
-                  Text(elo.toString())
-                ],
-              ),
-            )
+              width: (width/50),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                ),
+                SizedBox(
+                  height: height/50,
+                ),
+                Row(
+                  children: [
+                    Image.asset(
+                      "assets/images/elo_icon.png",
+                      scale: 4,
+                    ),
+                    const SizedBox(
+                      width: 5,
+                    ),
+                    Text(elo.toString())
+                  ],
+                )
+              ],
+            ),
           ],
         ),
-        TextButton(
-          onPressed: () {},
-          style: const ButtonStyle(
-            backgroundColor: MaterialStatePropertyAll(Color(0xffD6D9E7)),
-          ),
-          child: const Padding(
-            padding: EdgeInsets.fromLTRB(10, 0, 10, 0),
-            child: Text(
-              "Match",
-              style: TextStyle(
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 17),
+        Row(
+          children: [
+            TextButton(
+              onPressed: () {},
+              style: const ButtonStyle(
+                backgroundColor: MaterialStatePropertyAll(Color(0xffD6D9E7)),
+              ),
+              child: const Padding(
+                padding: EdgeInsets.fromLTRB(5, 0, 5, 0),
+                child: Text(
+                  "Match",
+                  style: TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 17),
+                ),
+              ),
             ),
-          ),
-        ),
-        TextButton(
-            onPressed: () {},
-            style: const ButtonStyle(
-                padding:
-                    MaterialStatePropertyAll(EdgeInsets.fromLTRB(15, 0, 0, 0)),
-                minimumSize: MaterialStatePropertyAll(Size(0, 0))),
-            child: const Icon(
-              Icons.more_vert,
-              color: Colors.white,
-            ))
+            TextButton(
+                onPressed: () {},
+                style: const ButtonStyle(
+                    padding:
+                        MaterialStatePropertyAll(EdgeInsets.fromLTRB(15, 0, 0, 0)),
+                    minimumSize: MaterialStatePropertyAll(Size(0, 0))),
+                child: const Icon(
+                  Icons.more_vert,
+                  color: Colors.white,
+                )),
+          ],
+        )
       ],
     );
   }
@@ -504,14 +517,19 @@ class _SettingsPageState extends State<SettingsPage> {
           const SizedBox(
             height: 30,
           ),
-          profileSection("Martin", 1600),
+          profileSection(),
           const Divider(),
           const SizedBox(
             height: 10,
           ),
           statisticSection(),
           TextButton(
-            onPressed: () {},
+            onPressed: () async {
+              await FirebaseAuth.instance.signOut();
+              if (context.mounted) {
+                Navigator.pushReplacementNamed(context, LoginScreen.routeName);
+              }
+            },
             style: ButtonStyle(
                 backgroundColor:
                     const MaterialStatePropertyAll(Color(0xffD6D9E7)),
@@ -531,14 +549,12 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  Widget profileSection(String name, int elo) {
+  Widget profileSection() {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Image.asset(
-          "assets/images/$name.png",
-          scale: 4,
-        ),
+        CustomProfileImage(
+            image: Image.network(UserSessionManager.user.profileImagesUrl)),
         const SizedBox(
           width: 10,
         ),
@@ -547,7 +563,7 @@ class _SettingsPageState extends State<SettingsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                name,
+                UserSessionManager.user.username,
                 style:
                     const TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
               ),
@@ -564,7 +580,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     width: 5,
                   ),
                   Text(
-                    elo.toString(),
+                    UserSessionManager.user.elo.toString(),
                     style: const TextStyle(fontSize: 18),
                   )
                 ],
@@ -573,10 +589,56 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ),
         TextButton(
-          onPressed: () {},
+          onPressed: () {
+            showDialog(
+              context: context,
+              builder: (context) => AlertDialog(
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      child: Stack(
+                        children: [
+                          CustomProfileImage(
+                              image: Image.network(
+                                  UserSessionManager.user.profileImagesUrl)),
+                          const Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: Icon(
+                              Icons.add_a_photo,
+                            ),
+                          )
+                        ],
+                      ),
+                      onTap: () async {
+                        ImagePicker imagePicker = ImagePicker();
+                        XFile? file = await imagePicker.pickImage(
+                            source: ImageSource.gallery);
+                        if (file == null) return;
+                        String uniqueFileName =
+                            DateTime.now().millisecondsSinceEpoch.toString();
+                        try {
+                          String imageUrl =
+                              await FirebaseStorageManager.uploadFile(
+                                  "images/profile-images",
+                                  "$uniqueFileName.jpg",
+                                  file.path);
+                          await UserSessionManager.changeProfileImages(
+                              imageUrl);
+                          setState(() {
+                            
+                          });
+                        } catch (e) {}
+                      },
+                    )
+                  ],
+                ),
+              ),
+            );
+          },
           style: const ButtonStyle(
-            backgroundColor: MaterialStatePropertyAll(Color(0xffD6D9E7)),
-          ),
+              backgroundColor: MaterialStatePropertyAll(Color(0xffD6D9E7))),
           child: const Padding(
             padding: EdgeInsets.fromLTRB(10, 0, 10, 0),
             child: Text(
@@ -619,9 +681,15 @@ class _SettingsPageState extends State<SettingsPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                createStatisticItem(103 + 2, 160 + 3, "1600", "Highest Elo"),
-                createStatisticItem(103 + 2, 94 + 3, "12", "Games"),
-                createStatisticItem(103 + 2, 94 + 3, "7", "Wins")
+                createStatisticItem(103 + 2, 160 + 3,
+                    UserSessionManager.user.elo.toString(), "Highest Elo"),
+                createStatisticItem(
+                    103 + 2,
+                    94 + 3,
+                    UserSessionManager.user.totalGamesPlayed.toString(),
+                    "Games"),
+                createStatisticItem(103 + 2, 94 + 3,
+                    UserSessionManager.user.totalGamesWin.toString(), "Wins")
               ],
             ),
             const SizedBox(
@@ -630,9 +698,22 @@ class _SettingsPageState extends State<SettingsPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                createStatisticItem(103 + 2, 160 + 3, "58.33%", "Winrate"),
-                createStatisticItem(103 + 2, 94 + 3, "1", "Draws"),
-                createStatisticItem(103 + 2, 94 + 3, "4", "Loses")
+                createStatisticItem(
+                    103 + 2,
+                    160 + 3,
+                    UserSessionManager.user.totalGamesPlayed == 0
+                        ? "0%"
+                        : ((UserSessionManager.user.totalGamesWin /
+                                        UserSessionManager
+                                            .user.totalGamesPlayed) *
+                                    100)
+                                .toStringAsFixed(2) +
+                            "%",
+                    "Winrate"),
+                createStatisticItem(103 + 2, 94 + 3,
+                    UserSessionManager.user.totalGamesDraw.toString(), "Draws"),
+                createStatisticItem(103 + 2, 94 + 3,
+                    UserSessionManager.user.totalGamesLose.toString(), "Loses")
               ],
             ),
             const SizedBox(
@@ -648,7 +729,8 @@ class _SettingsPageState extends State<SettingsPage> {
       double height, double width, String data, String title) {
     return Container(
       decoration: BoxDecoration(
-          color: Color(0xff21252D), borderRadius: BorderRadius.circular(12)),
+          color: const Color(0xff21252D),
+          borderRadius: BorderRadius.circular(12)),
       height: height,
       width: width,
       child: Center(
@@ -657,11 +739,11 @@ class _SettingsPageState extends State<SettingsPage> {
           children: [
             Text(
               data,
-              style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
             ),
             Text(
               title,
-              style: TextStyle(fontSize: 16),
+              style: const TextStyle(fontSize: 16),
             )
           ],
         ),

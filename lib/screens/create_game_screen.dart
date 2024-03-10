@@ -29,7 +29,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
             height: 30,
           ),
           roomSettingsContainer(),
-          SizedBox(
+          const SizedBox(
             height: 20,
           ),
           SizedBox(
