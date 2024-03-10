@@ -624,7 +624,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   "images/profile-images",
                                   "$uniqueFileName.jpg",
                                   file.path);
-                          await UserSessionManager.changeProfileImages(
+                          await UserSessionManager.changeProfileImage(
                               imageUrl);
                           setState(() {
                             

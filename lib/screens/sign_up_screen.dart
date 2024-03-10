@@ -1,3 +1,4 @@
+import 'package:chess_flutter/screens/create_username_screen.dart';
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
@@ -119,13 +120,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   CustomButton(
                     onTap: () async {
                       if (_formKey.currentState!.validate()) {
-                        await UserSessionManager.createUserWithEmailAndPassword(
-                            _usernameController.text,
-                            _confirmPasswordController.text);
-                        if (UserSessionManager.user != null && context.mounted) {
+                        await UserSessionManager()
+                            .createUserWithEmailAndPassword(
+                                _usernameController.text,
+                                _confirmPasswordController.text);
+                        if (UserSessionManager.user != null &&
+                            context.mounted) {
                           Navigator.pushNamedAndRemoveUntil(
                               context,
-                              HomeScreen.routeName,
+                              CreateUsernameScreen.routeName,
                               (route) =>
                                   route.settings.name == LoginScreen.routeName);
                         }

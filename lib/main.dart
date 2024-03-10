@@ -1,5 +1,6 @@
 import 'package:chess_flutter/firebase_options.dart';
 import 'package:chess_flutter/screens/create_game_screen.dart';
+import 'package:chess_flutter/screens/create_username_screen.dart';
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/screens/sign_up_screen.dart';
@@ -42,7 +43,8 @@ class MyApp extends StatelessWidget {
         CreateRoomScreen.routeName: (context) => const CreateRoomScreen(),
         HomeScreen.routeName: (context) => const HomeScreen(),
         SignUpScreen.routeName: (context) => const SignUpScreen(),
-        LoginScreen.routeName: (context) => const LoginScreen()
+        LoginScreen.routeName: (context) => const LoginScreen(),
+        CreateUsernameScreen.routeName: (context) => const CreateUsernameScreen(),
       },
     );
   }

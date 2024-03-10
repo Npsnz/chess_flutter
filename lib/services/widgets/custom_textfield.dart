@@ -8,6 +8,7 @@ class CustomTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final bool isObscure;
   final bool allowSpace;
+  final int maxLegnth;
 
   const CustomTextField(
       {super.key,
@@ -16,7 +17,8 @@ class CustomTextField extends StatelessWidget {
       this.isReadOnly = false,
       this.validator,
       this.isObscure = false,
-      this.allowSpace = false});
+      this.allowSpace = false,
+      this.maxLegnth = 20});
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +32,7 @@ class CustomTextField extends StatelessWidget {
         obscureText: isObscure, //ปิดรหัสผ่าน
         validator: validator, //Function ที่ใช้ในการตรวจสอบ input
         readOnly: isReadOnly,
+        maxLength: maxLegnth, //จำกัดความยาวของ input
         controller: controller,
         style: const TextStyle(
           color: Color(0xFF000000), // Set the desired input text color
@@ -51,7 +54,8 @@ class CustomTextField extends StatelessWidget {
               ),
               borderRadius: BorderRadius.circular(7.0),
             ),
-            errorStyle: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+            errorStyle: const TextStyle(
+                color: Colors.red, fontWeight: FontWeight.bold)),
       ),
     );
   }

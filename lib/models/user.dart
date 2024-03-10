@@ -1,5 +1,5 @@
 class User {
-  final String _username;
+  String _username;
   int _totalGamesPlayed;
   int _totalGamesWin;
   int _totalGamesLose;
@@ -61,8 +61,13 @@ class User {
   }
 
   Future<void> addFriend() async {}
-  void changeProfileImageUrl(String url) {
+
+  void setProfileImageUrl(String url) {
     _profileImagesUrl = url;
+  }
+
+  void setUsername(String username) {
+    _username = username;
   }
 
   get username => _username;
