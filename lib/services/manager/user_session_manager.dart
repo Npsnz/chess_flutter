@@ -3,11 +3,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide User;
 
 class UserSessionManager {
-  static User? _user = User(username: "JIMMY", totalGamesPlayed: 0, totalGamesWin: 0, totalGamesLose: 0, elo: 400, totalGamesDraw: 0, friends: []);
+  static User? _user = User(username: "JIMMY", totalGamesPlayed: 0, totalGamesWin: 0, totalGamesLose: 0, elo: 400, totalGamesDraw: 0, friends: [], profileImagesUrl: "https://firebasestorage.googleapis.com/v0/b/chess-flutter-b0941.appspot.com/o/images%2Fprofile-images%2Fdefault-profile-image.jpg?alt=media&token=7414b7e3-baf4-4bb1-810c-29b83afcf248");
 
   static Future<void> logout() async {
     await FirebaseAuth.instance.signOut();
     _user = null;
+  }
+
+  static Future<void> changeProfileImages(String url) async{
+    (user as User).changeProfileImageUrl(url);
+    await updateUserData();
   }
 
   static Future<void> signInWithEmailAndPassword(
@@ -46,6 +51,7 @@ class UserSessionManager {
           elo: 400,
           totalGamesDraw: 0,
           friends: <String>[],
+          profileImagesUrl: "https://firebasestorage.googleapis.com/v0/b/chess-flutter-b0941.appspot.com/o/images%2Fprofile-images%2Fdefault-profile-image.jpg?alt=media&token=7414b7e3-baf4-4bb1-810c-29b83afcf248"
         );
         var db = FirebaseFirestore.instance;
         db.collection("users").doc(uid).set(user.toMap());
@@ -62,6 +68,10 @@ class UserSessionManager {
   }
 
   static Future<void> updateUserData() async {
+    await FirebaseFirestore.instance
+        .collection("users")
+        .doc(FirebaseAuth.instance.currentUser?.uid)
+        .update(_user!.toMap());
     await FirebaseFirestore.instance
         .collection("users")
         .doc(FirebaseAuth.instance.currentUser?.uid)

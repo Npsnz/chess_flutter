@@ -6,6 +6,7 @@ class User {
   int _elo;
   int _totalGamesDraw;
   List<dynamic> _friends;
+  String _profileImagesUrl;
 
   User(
       {required String username,
@@ -14,14 +15,16 @@ class User {
       required int totalGamesLose,
       required int elo,
       required int totalGamesDraw,
-      required List<dynamic> friends})
+      required List<dynamic> friends,
+      required String profileImagesUrl})
       : _username = username,
         _totalGamesPlayed = totalGamesPlayed,
         _totalGamesLose = totalGamesLose,
         _totalGamesWin = totalGamesWin,
         _elo = elo,
         _totalGamesDraw = totalGamesDraw,
-        _friends = friends;
+        _friends = friends,
+        _profileImagesUrl = profileImagesUrl;
   factory User.fromMap(Map<String, dynamic> map) {
     return User(
         username: map["username"],
@@ -30,7 +33,8 @@ class User {
         totalGamesLose: map["totalGamesLose"],
         elo: map["elo"],
         totalGamesDraw: map["totalGamesDraw"],
-        friends: map["friends"]);
+        friends: map["friends"],
+        profileImagesUrl: map["profileImagesUrl"]);
   }
   Map<String, dynamic> toMap() {
     return {
@@ -40,7 +44,8 @@ class User {
       "totalGamesLose": _totalGamesLose,
       "elo": _elo,
       "totalGamesDraw": _totalGamesDraw,
-      "friends": _friends
+      "friends": _friends,
+      "profileImagesUrl": _profileImagesUrl
     };
   }
 
@@ -55,8 +60,9 @@ class User {
     };
   }
 
-  Future<void> addFriend() async{
-    
+  Future<void> addFriend() async {}
+  void changeProfileImageUrl(String url) {
+    _profileImagesUrl = url;
   }
 
   get username => _username;
@@ -66,4 +72,5 @@ class User {
   get elo => _elo;
   get totalGamesDraw => _totalGamesDraw;
   get friends => _friends;
+  get profileImagesUrl => _profileImagesUrl;
 }

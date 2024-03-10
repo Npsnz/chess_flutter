@@ -546,9 +546,7 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         CustomProfileImage(
-            image: Image.asset(
-          "assets/images/Martin.png",
-        )),
+            image: Image.network(UserSessionManager.user.profileImagesUrl)),
         const SizedBox(
           width: 10,
         ),
@@ -594,7 +592,8 @@ class _SettingsPageState extends State<SettingsPage> {
                       child: Stack(
                         children: [
                           CustomProfileImage(
-                              image: Image.asset("assets/images/Martin.png")),
+                              image: Image.network(
+                                  UserSessionManager.user.profileImagesUrl)),
                           const Positioned(
                             bottom: 0,
                             right: 0,
@@ -617,6 +616,11 @@ class _SettingsPageState extends State<SettingsPage> {
                                   "images/profile-images",
                                   "$uniqueFileName.jpg",
                                   file.path);
+                          await UserSessionManager.changeProfileImages(
+                              imageUrl);
+                          setState(() {
+                            
+                          });
                         } catch (e) {}
                       },
                     )
