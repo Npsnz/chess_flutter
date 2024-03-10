@@ -6,15 +6,15 @@ import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
 import 'package:flutter/material.dart';
 
-class CreateUsernameScreen extends StatefulWidget {
-  const CreateUsernameScreen({super.key});
-  static const String routeName = '/create-username';
+class SetUsernameScreen extends StatefulWidget {
+  const SetUsernameScreen({super.key});
+  static const String routeName = '/set-username';
 
   @override
-  State<CreateUsernameScreen> createState() => _CreateUsernameScreenState();
+  State<SetUsernameScreen> createState() => _SetUsernameScreenState();
 }
 
-class _CreateUsernameScreenState extends State<CreateUsernameScreen> {
+class _SetUsernameScreenState extends State<SetUsernameScreen> {
   final _usernameController = TextEditingController();
   bool _isSearching = false;
   bool usernameExists = false;
@@ -57,7 +57,7 @@ class _CreateUsernameScreenState extends State<CreateUsernameScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create Username'),
+        title: const Text('Set Username'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(10.0),

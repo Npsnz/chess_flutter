@@ -1,4 +1,4 @@
-import 'package:chess_flutter/screens/create_username_screen.dart';
+import 'package:chess_flutter/screens/set_username_screen.dart';
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
@@ -128,7 +128,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             context.mounted) {
                           Navigator.pushNamedAndRemoveUntil(
                               context,
-                              CreateUsernameScreen.routeName,
+                              SetUsernameScreen.routeName,
                               (route) =>
                                   route.settings.name == LoginScreen.routeName);
                         }
