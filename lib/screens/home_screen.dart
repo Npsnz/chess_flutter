@@ -1,7 +1,6 @@
-import 'dart:html';
-
 import 'package:chess_flutter/models/user.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
+import 'package:chess_flutter/services/manager/firebase_storage_manager.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/search_bar.dart';
@@ -608,8 +607,17 @@ class _SettingsPageState extends State<SettingsPage> {
                       onTap: () async {
                         ImagePicker imagePicker = ImagePicker();
                         XFile? file = await imagePicker.pickImage(
-                            source: ImageSource.camera);
-                        print(file?.path);
+                            source: ImageSource.gallery);
+                        if (file == null) return;
+                        String uniqueFileName =
+                            DateTime.now().millisecondsSinceEpoch.toString();
+                        try {
+                          String imageUrl =
+                              await FirebaseStorageManager.uploadFile(
+                                  "images/profile-images",
+                                  "$uniqueFileName.jpg",
+                                  file.path);
+                        } catch (e) {}
                       },
                     )
                   ],
