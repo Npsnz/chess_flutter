@@ -105,10 +105,10 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget remainingGameItemListColumn() {
-    return SizedBox(
-      height: 510,
-      width: 370,
+    return 
+    Expanded(
       child: ListView(
+        padding: EdgeInsets.zero,
         children: [
           remainingGameItem(),
           const Divider(),
@@ -213,9 +213,6 @@ class _FriendPageState extends State<FriendPage> {
             height: 130,
           ),
           CustomSearchBar.searchUserNameWidget(),
-          const SizedBox(
-            height: 20,
-          ),
           Row(
             children: [
               const Text(
@@ -241,9 +238,6 @@ class _FriendPageState extends State<FriendPage> {
                 ),
               ),
             ],
-          ),
-          const SizedBox(
-            height: 20,
           ),
           friendListColumn()
         ]),
@@ -275,22 +269,26 @@ class _FriendPageState extends State<FriendPage> {
       children: [
         Row(
           children: [
-            CustomProfileImage(image: Image.asset(
-              "assets/images/$name.png",
+            CustomProfileImage(
+              image: Image.asset(
+                "assets/images/$name.png",
+              ),
+              height: width / 6,
+              width: width / 6,
             ),
-            height: width/6,width: width/6,),
             SizedBox(
-              width: (width/50),
+              width: (width / 50),
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   name,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 18),
                 ),
                 SizedBox(
-                  height: height/50,
+                  height: height / 50,
                 ),
                 Row(
                   children: [
@@ -329,8 +327,8 @@ class _FriendPageState extends State<FriendPage> {
             TextButton(
                 onPressed: () {},
                 style: const ButtonStyle(
-                    padding:
-                        MaterialStatePropertyAll(EdgeInsets.fromLTRB(15, 0, 0, 0)),
+                    padding: MaterialStatePropertyAll(
+                        EdgeInsets.fromLTRB(15, 0, 0, 0)),
                     minimumSize: MaterialStatePropertyAll(Size(0, 0))),
                 child: const Icon(
                   Icons.more_vert,
@@ -624,11 +622,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                   "images/profile-images",
                                   "$uniqueFileName.jpg",
                                   file.path);
-                          await UserSessionManager.changeProfileImage(
-                              imageUrl);
-                          setState(() {
-                            
-                          });
+                          await UserSessionManager.changeProfileImage(imageUrl);
+                          setState(() {});
                         } catch (e) {}
                       },
                     )
