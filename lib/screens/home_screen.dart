@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
           BottomNavigationBarItem(
               icon: Icon(LucideIcons.users2), label: 'Friends'),
           BottomNavigationBarItem(
-              icon: Icon(LucideIcons.mail), label: 'Massages'),
+              icon: Badge(backgroundColor: Colors.red,child: Icon(LucideIcons.mail),), label: 'Massages'),
           BottomNavigationBarItem(
               icon: Icon(LucideIcons.settings), label: 'Settings'),
         ],
