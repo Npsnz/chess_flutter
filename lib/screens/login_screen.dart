@@ -3,7 +3,6 @@ import 'package:chess_flutter/screens/sign_up_screen.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -129,16 +128,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(
                     height: 15,
-                  ),
-                  const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Invalid Username or Password",
-                        style:
-                            TextStyle(fontSize: 17, color: Color(0xFFFF0000)),
-                      ),
-                    ],
                   ),
                   const SizedBox(
                     height: 24,

@@ -1,4 +1,4 @@
-import 'package:chess_flutter/models/user.dart';
+
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';

@@ -531,7 +531,7 @@ class _SettingsPageState extends State<SettingsPage> {
           statisticSection(),
           TextButton(
             onPressed: () async {
-              await FirebaseAuth.instance.signOut();
+              await UserSessionManager.logout();
               if (context.mounted) {
                 Navigator.pushReplacementNamed(context, LoginScreen.routeName);
               }
