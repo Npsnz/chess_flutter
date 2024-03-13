@@ -105,8 +105,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget remainingGameItemListColumn() {
-    return 
-    Expanded(
+    return Expanded(
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
@@ -213,6 +212,9 @@ class _FriendPageState extends State<FriendPage> {
             height: 130,
           ),
           CustomSearchBar.searchUserNameWidget(),
+          const SizedBox(
+            height: 20,
+          ),
           Row(
             children: [
               const Text(
@@ -239,6 +241,9 @@ class _FriendPageState extends State<FriendPage> {
               ),
             ],
           ),
+          const SizedBox(
+            height: 20,
+          ),
           friendListColumn()
         ]),
       ),
@@ -248,6 +253,7 @@ class _FriendPageState extends State<FriendPage> {
   Widget friendListColumn() {
     return Expanded(
       child: ListView(
+        padding: EdgeInsets.zero,
         children: [
           friendItem("Nelson", 1300),
           const Divider(),
@@ -399,7 +405,8 @@ class _MessagesPageState extends State<MessagesPage> {
 
   Widget messageListColumn() {
     return Expanded(
-      child: Column(
+      child: ListView(
+        padding: EdgeInsets.zero,
         children: [
           messageItem("Nelson", "I want to compete with you.", "Today"),
           const Divider(),
@@ -415,41 +422,41 @@ class _MessagesPageState extends State<MessagesPage> {
 
   Widget messageItem(String name, String text, String sinceDate) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Image.asset(
-          "assets/images/$name.png",
-          scale: 4,
-        ),
-        const SizedBox(
-          width: 10,
-        ),
-        Column(
+        Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              name,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            Image.asset(
+              "assets/images/$name.png",
+              scale: 4,
             ),
             const SizedBox(
-              height: 15,
+              width: 10,
             ),
-            SizedBox(
-              width: 205,
-              child: Text(text),
-            )
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 18),
+                ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width / 2.5,
+                  child: Text(
+                    text,
+                  ),
+                )
+              ],
+            ),
           ],
         ),
-        Expanded(
-            child: Column(
+        Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(sinceDate),
-            const SizedBox(
-              height: 20,
-            ),
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
               children: text == "I want to compete with you."
                   ? [
                       TextButton(
@@ -470,7 +477,7 @@ class _MessagesPageState extends State<MessagesPage> {
                         ),
                       ),
                       const SizedBox(
-                        width: 20,
+                        width: 10,
                       ),
                       TextButton(
                           onPressed: () {},
@@ -492,7 +499,7 @@ class _MessagesPageState extends State<MessagesPage> {
                   : [],
             )
           ],
-        ))
+        )
       ],
     );
   }
