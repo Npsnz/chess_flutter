@@ -1,8 +1,10 @@
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/sign_up_screen.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
+import 'package:chess_flutter/services/method/show_snack_bar.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -111,16 +113,23 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   CustomButton(
                     onTap: () async {
+                      try{
                       if (_formKey.currentState!.validate()) {
                         await UserSessionManager.signInWithEmailAndPassword(
                             _usernameController.text, _passwordController.text);
 
-                        if (UserSessionManager.user != null && context.mounted) {
-                          Navigator.pushReplacementNamed(context, HomeScreen.routeName);
+                        if (UserSessionManager.user != null &&
+                            context.mounted) {
+                          Navigator.pushReplacementNamed(
+                              context, HomeScreen.routeName);
                           await Future.delayed(
                               const Duration(microseconds: 10));
                           _passwordController.clear();
                           _usernameController.clear();
+                        }
+                      }} on FirebaseAuthException catch (e) {
+                        if(context.mounted) {
+                          showSnackBar(context, e.message!);
                         }
                       }
                     },
@@ -129,6 +138,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(
                     height: 15,
                   ),
+                 
                   const SizedBox(
                     height: 24,
                   ),

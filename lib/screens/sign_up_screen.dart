@@ -2,6 +2,7 @@ import 'package:chess_flutter/screens/set_username_screen.dart';
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
+import 'package:chess_flutter/services/method/show_snack_bar.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -23,11 +24,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
-
-  void initState() {
-    super.initState();
-  }
-
   @override
   void dispose() {
     super.dispose();
@@ -120,17 +116,24 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   CustomButton(
                     onTap: () async {
                       if (_formKey.currentState!.validate()) {
-                        await UserSessionManager()
-                            .createUserWithEmailAndPassword(
-                                _usernameController.text,
-                                _confirmPasswordController.text);
-                        if (UserSessionManager.user != null &&
-                            context.mounted) {
-                          Navigator.pushNamedAndRemoveUntil(
-                              context,
-                              SetUsernameScreen.routeName,
-                              (route) =>
-                                  route.settings.name == LoginScreen.routeName);
+                        try {
+                          await UserSessionManager()
+                              .createUserWithEmailAndPassword(
+                                  _usernameController.text,
+                                  _confirmPasswordController.text);
+                          if (UserSessionManager.user != null &&
+                              context.mounted) {
+                            Navigator.pushNamedAndRemoveUntil(
+                                context,
+                                SetUsernameScreen.routeName,
+                                (route) =>
+                                    route.settings.name ==
+                                    LoginScreen.routeName);
+                          }
+                        } on FirebaseAuthException catch (e) {
+                          if (context.mounted) {
+                            showSnackBar(context, e.message!);
+                          }
                         }
                       }
                     },
@@ -138,16 +141,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   const SizedBox(
                     height: 15,
-                  ),
-                  const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Invalid Password and Confirm Password",
-                        style:
-                            TextStyle(fontSize: 17, color: Color(0xFFFF0000)),
-                      ),
-                    ],
                   ),
                 ],
               ),
