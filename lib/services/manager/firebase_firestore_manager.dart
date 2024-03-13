@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class FirebaseFirestoreManager {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -10,4 +11,6 @@ class FirebaseFirestoreManager {
         .get();
     return result.docs.isNotEmpty;
   }
+
+  
 }

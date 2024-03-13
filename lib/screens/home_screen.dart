@@ -8,6 +8,7 @@ import 'package:chess_flutter/services/widgets/search_bar.dart';
 import 'package:chess_flutter/screens/create_game_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide User;
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import "package:image_picker/image_picker.dart";
@@ -24,6 +25,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int indexBottomNav = 0;
   List bottomNavPages = [];
+  bool alreadyReadAllMessage = true;
   @override
   void initState() {
     super.initState();
@@ -33,6 +35,22 @@ class _HomeScreenState extends State<HomeScreen> {
       const MessagesPage(),
       const SettingsPage()
     ];
+    final docRef = FirebaseFirestore.instance
+        .collection("users")
+        .doc(FirebaseAuth.instance.currentUser?.uid);
+    docRef.snapshots().listen((snapshot) {
+      if (snapshot.data()!["alreadyReadAllMessage"]) {
+        setState(() {
+          alreadyReadAllMessage = true;
+          print(snapshot.data());
+        });
+      } else {
+        setState(() {
+          alreadyReadAllMessage = false;
+          print(snapshot.data());
+        });
+      }
+    });
   }
 
   @override
@@ -42,19 +60,28 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         selectedItemColor: Colors.white,
-        items: const [
-          BottomNavigationBarItem(
+        items: [
+          const BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined), label: 'Home'),
-          BottomNavigationBarItem(
+          const BottomNavigationBarItem(
               icon: Icon(LucideIcons.users2), label: 'Friends'),
           BottomNavigationBarItem(
-              icon: Badge(backgroundColor: Colors.red,child: Icon(LucideIcons.mail),), label: 'Massages'),
-          BottomNavigationBarItem(
+              icon: alreadyReadAllMessage
+                  ? const Icon(LucideIcons.mail)
+                  : const Badge(
+                      backgroundColor: Colors.red,
+                      child: Icon(LucideIcons.mail),
+                    ),
+              label: 'Massages'),
+          const BottomNavigationBarItem(
               icon: Icon(LucideIcons.settings), label: 'Settings'),
         ],
         currentIndex: indexBottomNav,
         onTap: (value) => setState(() {
           indexBottomNav = value;
+          if(indexBottomNav == 2){
+            FirebaseFirestore.instance.collection("users").doc(FirebaseAuth.instance.currentUser?.uid).update({"alreadyReadAllMessage": true});
+          }
         }),
       ),
     );

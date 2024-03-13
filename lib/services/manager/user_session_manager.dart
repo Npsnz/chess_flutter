@@ -66,7 +66,9 @@ class UserSessionManager {
             profileImagesUrl:
                 "https://firebasestorage.googleapis.com/v0/b/chess-flutter-b0941.appspot.com/o/images%2Fprofile-images%2Fdefault-profile-image.jpg?alt=media&token=7414b7e3-baf4-4bb1-810c-29b83afcf248");
         var db = FirebaseFirestore.instance;
-        db.collection("users").doc(uid).set(user.toMap());
+        var userMap = _user!.toMap();
+        userMap["alreadyReadAllMessage"] = true;
+        db.collection("users").doc(uid).set(userMap);
       }
     } on FirebaseAuthException {
       rethrow;
@@ -89,6 +91,7 @@ class UserSessionManager {
   String generateUniqueUsername() {
     return DateTime.now().millisecondsSinceEpoch.toString();
   }
+
 
   static get user => _user;
 }
