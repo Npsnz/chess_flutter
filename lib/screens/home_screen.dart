@@ -4,7 +4,8 @@ import 'package:chess_flutter/screens/set_username_screen.dart';
 import 'package:chess_flutter/services/manager/firebase_storage_manager.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
-import 'package:chess_flutter/services/widgets/search_bar.dart';
+import 'package:chess_flutter/services/widgets/search_room_id_bar.dart';
+import 'package:chess_flutter/services/widgets/search_username_bar.dart';
 import 'package:chess_flutter/screens/create_game_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide User;
@@ -42,12 +43,10 @@ class _HomeScreenState extends State<HomeScreen> {
       if (snapshot.data()!["alreadyReadAllMessage"]) {
         setState(() {
           alreadyReadAllMessage = true;
-          print(snapshot.data());
         });
       } else {
         setState(() {
           alreadyReadAllMessage = false;
-          print(snapshot.data());
         });
       }
     });
@@ -66,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const BottomNavigationBarItem(
               icon: Icon(LucideIcons.users2), label: 'Friends'),
           BottomNavigationBarItem(
-              icon: alreadyReadAllMessage
+              icon: (alreadyReadAllMessage)
                   ? const Icon(LucideIcons.mail)
                   : const Badge(
                       backgroundColor: Colors.red,
@@ -79,8 +78,11 @@ class _HomeScreenState extends State<HomeScreen> {
         currentIndex: indexBottomNav,
         onTap: (value) => setState(() {
           indexBottomNav = value;
-          if(indexBottomNav == 2){
-            FirebaseFirestore.instance.collection("users").doc(FirebaseAuth.instance.currentUser?.uid).update({"alreadyReadAllMessage": true});
+          if (indexBottomNav == 2) {
+            FirebaseFirestore.instance
+                .collection("users")
+                .doc(FirebaseAuth.instance.currentUser?.uid)
+                .update({"alreadyReadAllMessage": true});
           }
         }),
       ),
@@ -96,6 +98,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -105,7 +108,7 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(
             height: 130,
           ),
-          CustomSearchBar.searchRoomWidget(),
+          const SearchRoomIdBar(),
           const SizedBox(
             height: 20,
           ),
@@ -230,6 +233,7 @@ class FriendPage extends StatefulWidget {
 }
 
 class _FriendPageState extends State<FriendPage> {
+
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -239,7 +243,7 @@ class _FriendPageState extends State<FriendPage> {
           const SizedBox(
             height: 130,
           ),
-          CustomSearchBar.searchUserNameWidget(),
+          const SearchUsernameBar(),
           const SizedBox(
             height: 20,
           ),
@@ -392,7 +396,7 @@ class _MessagesPageState extends State<MessagesPage> {
           const SizedBox(
             height: 130,
           ),
-          CustomSearchBar.searchUserNameWidget(),
+          const SearchUsernameBar(),
           const SizedBox(
             height: 20,
           ),

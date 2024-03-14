@@ -4,6 +4,7 @@ import 'package:chess_flutter/screens/set_username_screen.dart';
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/screens/sign_up_screen.dart';
+import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
 import 'package:chess_flutter/services/style/color.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/material.dart';
@@ -32,6 +33,7 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    FirebaseFirestoreManager().uidForUserThatUsernameMatchString('James');
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Chess',

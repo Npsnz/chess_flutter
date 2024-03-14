@@ -12,5 +12,13 @@ class FirebaseFirestoreManager {
     return result.docs.isNotEmpty;
   }
 
-  
+  Future<void> uidForUserThatUsernameMatchString(String text) async {
+    final data = await _firestore
+        .collection("users")
+        .where("username", isGreaterThanOrEqualTo: text)
+        .get();
+    for (var doc in data.docs) {
+      print(doc["username"]);
+    }
+  }
 }
