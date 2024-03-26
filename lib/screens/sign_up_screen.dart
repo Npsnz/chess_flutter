@@ -48,7 +48,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     height: 40,
                   ),
                   Image.asset(
-                    "assets/images/logo.png",
+                    "assets/images/loading_logo.png",
                     height: 350,
                   ),
                   const SizedBox(

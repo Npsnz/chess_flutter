@@ -56,7 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     height: 40,
                   ),
                   Image.asset(
-                    "assets/images/logo.png",
+                    "assets/images/loading_logo.png",
                     height: 350,
                   ),
                   const SizedBox(
@@ -113,22 +113,24 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   CustomButton(
                     onTap: () async {
-                      try{
-                      if (_formKey.currentState!.validate()) {
-                        await UserSessionManager.signInWithEmailAndPassword(
-                            _usernameController.text, _passwordController.text);
+                      try {
+                        if (_formKey.currentState!.validate()) {
+                          await UserSessionManager.signInWithEmailAndPassword(
+                              _usernameController.text,
+                              _passwordController.text);
 
-                        if (UserSessionManager.user != null &&
-                            context.mounted) {
-                          Navigator.pushReplacementNamed(
-                              context, HomeScreen.routeName);
-                          await Future.delayed(
-                              const Duration(microseconds: 10));
-                          _passwordController.clear();
-                          _usernameController.clear();
+                          if (UserSessionManager.user != null &&
+                              context.mounted) {
+                            Navigator.pushReplacementNamed(
+                                context, HomeScreen.routeName);
+                            await Future.delayed(
+                                const Duration(microseconds: 10));
+                            _passwordController.clear();
+                            _usernameController.clear();
+                          }
                         }
-                      }} on FirebaseAuthException catch (e) {
-                        if(context.mounted) {
+                      } on FirebaseAuthException catch (e) {
+                        if (context.mounted) {
                           showSnackBar(context, e.message!);
                         }
                       }
@@ -138,7 +140,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(
                     height: 15,
                   ),
-                 
                   const SizedBox(
                     height: 24,
                   ),

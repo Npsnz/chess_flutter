@@ -76,7 +76,14 @@ class _HomePageState extends State<HomePage> {
         padding: const EdgeInsets.all(20.0),
         child: Column(children: [
           const SizedBox(
-            height: 130,
+            height: 20,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14.0),
+            child: Image.asset(
+              "assets/images/home_logo.png",
+              height: 120,
+            ),
           ),
           CustomSearchBar.searchRoomWidget(),
           const SizedBox(
@@ -210,7 +217,15 @@ class _FriendPageState extends State<FriendPage> {
         padding: const EdgeInsets.all(20.0),
         child: Column(children: [
           const SizedBox(
-            height: 130,
+            height: 20,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14.0),
+            child: Image.asset(
+              "assets/images/friends_logo.png",
+              height: 120,
+              width: 280,
+            ),
           ),
           CustomSearchBar.searchUserNameWidget(),
           const SizedBox(
@@ -363,7 +378,15 @@ class _MessagesPageState extends State<MessagesPage> {
         padding: const EdgeInsets.all(20.0),
         child: Column(children: [
           const SizedBox(
-            height: 130,
+            height: 20,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14.0),
+            child: Image.asset(
+              "assets/images/messages_logo.png",
+              height: 120,
+              width: 280,
+            ),
           ),
           CustomSearchBar.searchUserNameWidget(),
           const SizedBox(
@@ -521,7 +544,7 @@ class _SettingsPageState extends State<SettingsPage> {
       child: Column(
         children: [
           const SizedBox(
-            height: 30,
+            height: 50,
           ),
           profileSection(),
           const Divider(),
