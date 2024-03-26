@@ -2,11 +2,21 @@ abstract class ChessPiece {
   final ChessPieceType type;
   final bool isWhite;
   final String imagePath;
+  final int point;
+
+  bool wasMoved = false;
+
+  bool get hasMoved => wasMoved;
+
+  set hasMoved(bool point) {
+    wasMoved = point;
+  }
 
   ChessPiece({
     required this.type,
     required this.isWhite,
     required this.imagePath,
+    required this.point,
   });
 }
 
@@ -25,6 +35,7 @@ class Rook extends ChessPiece {
       : super(
           type: ChessPieceType.rook,
           isWhite: isWhite,
+          point: 5,
           imagePath:
               isWhite ? 'assets/images/w_rook.png' : 'assets/images/b_rook.png',
         );
@@ -36,6 +47,7 @@ class Knight extends ChessPiece {
       : super(
           type: ChessPieceType.knight,
           isWhite: isWhite,
+          point: 3,
           imagePath: isWhite
               ? 'assets/images/w_knight.png'
               : 'assets/images/b_knight.png',
@@ -48,6 +60,7 @@ class Bishop extends ChessPiece {
       : super(
           type: ChessPieceType.bishop,
           isWhite: isWhite,
+          point: 3,
           imagePath: isWhite
               ? 'assets/images/w_bishop.png'
               : 'assets/images/b_bishop.png',
@@ -60,6 +73,7 @@ class Queen extends ChessPiece {
       : super(
           type: ChessPieceType.queen,
           isWhite: isWhite,
+          point: 9,
           imagePath: isWhite
               ? 'assets/images/w_queen.png'
               : 'assets/images/b_queen.png',
@@ -72,6 +86,7 @@ class King extends ChessPiece {
       : super(
           type: ChessPieceType.king,
           isWhite: isWhite,
+          point: 0,
           imagePath:
               isWhite ? 'assets/images/w_king.png' : 'assets/images/b_king.png',
         );
@@ -79,10 +94,18 @@ class King extends ChessPiece {
 
 // Concrete implementation for Pawn
 class Pawn extends ChessPiece {
+  bool wasDoubleMoved = false;
+
+  bool get justDoubleMoved => wasDoubleMoved;
+  void setJustDoubleMoved(bool point) {
+    wasDoubleMoved = point;
+  }
+
   Pawn({required bool isWhite})
       : super(
           type: ChessPieceType.pawn,
           isWhite: isWhite,
+          point: 1,
           imagePath:
               isWhite ? 'assets/images/w_pawn.png' : 'assets/images/b_pawn.png',
         );
