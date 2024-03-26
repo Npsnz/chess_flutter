@@ -1,5 +1,7 @@
 import 'package:chess_flutter/provider/game_provider.dart';
+import 'package:chess_flutter/firebase_options.dart';
 import 'package:chess_flutter/screens/create_game_screen.dart';
+import 'package:chess_flutter/screens/set_username_screen.dart';
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/screens/sample_screen.dart';
@@ -7,14 +9,24 @@ import 'package:chess_flutter/screens/sign_up_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:chess_flutter/services/style/color.dart';
 import 'package:chess_flutter/screens/game_screen.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
 
-void main() {
-  runApp(
-    ChangeNotifierProvider(
-      create: (context) => GameProvider(),
-      child: MyApp(), // MyApp should be the root of your widget tree
-    ),
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeFirebase();
+  await FirebaseAppCheck.instance.activate(
+    webProvider: ReCaptchaV3Provider('recaptcha-v3-site-key'),
+    androidProvider: AndroidProvider.debug,
+    appleProvider: AppleProvider.appAttest,
+  );
+  runApp(const MyApp());
+}
+
+Future<void> initializeFirebase() async {
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
   );
 }
 
@@ -25,16 +37,19 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'Chess',
       theme: ThemeData.dark().copyWith(
           scaffoldBackgroundColor: appBgColor,
           bottomNavigationBarTheme: const BottomNavigationBarThemeData(
               backgroundColor: navigationBarBgColor)),
-      home: const GameScreen(
-        isWhitePlayer: true,
-      ),
+      home: const LoginScreen(),
       routes: {
-        CreateRoomScreen.routeName: (context) => const CreateRoomScreen()
+        CreateRoomScreen.routeName: (context) => const CreateRoomScreen(),
+        HomeScreen.routeName: (context) => const HomeScreen(),
+        SignUpScreen.routeName: (context) => const SignUpScreen(),
+        LoginScreen.routeName: (context) => const LoginScreen(),
+        SetUsernameScreen.routeName: (context) => const SetUsernameScreen(),
       },
     );
   }

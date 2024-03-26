@@ -1,25 +1,29 @@
+import 'package:chess_flutter/screens/set_username_screen.dart';
+import 'package:chess_flutter/screens/home_screen.dart';
+import 'package:chess_flutter/screens/login_screen.dart';
+import 'package:chess_flutter/services/manager/user_session_manager.dart';
+import 'package:chess_flutter/services/method/show_snack_bar.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide User;
 import 'package:flutter/material.dart';
+import 'package:chess_flutter/models/user.dart';
 
 class SignUpScreen extends StatefulWidget {
-  static String routeName = '/signup';
-  const SignUpScreen({Key? key}) : super(key: key);
+  static String routeName = '/sign-up';
+  const SignUpScreen({super.key});
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
+  final _formKey = GlobalKey<FormState>();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
-
-  void initState() {
-    super.initState();
-  }
-
   @override
   void dispose() {
     super.dispose();
@@ -35,21 +39,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
         child: Padding(
           padding: const EdgeInsets.all(32.0),
           child: Center(
-            child: Container(
+            child: Form(
+              key: _formKey,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  SizedBox(
+                  const SizedBox(
                     height: 40,
                   ),
                   Image.asset(
                     "assets/images/logo.png",
                     height: 350,
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 34,
                   ),
-                  Row(
+                  const Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Text(
@@ -61,46 +66,81 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 30,
                   ),
                   CustomTextField(
                     controller: _usernameController,
                     hintText: 'Username',
+                    validator: (input) {
+                      if (input == null || input.isEmpty) {
+                        return "This field must be filled";
+                      }
+                      return null;
+                    },
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 14,
                   ),
                   CustomTextField(
                     controller: _passwordController,
                     hintText: 'Password',
+                    isObscure: true,
+                    validator: (input) {
+                      if (input == null || input.isEmpty) {
+                        return "This field must be filled";
+                      }
+                      return null;
+                    },
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 14,
                   ),
                   CustomTextField(
                     controller: _confirmPasswordController,
                     hintText: 'Confirm Password',
+                    isObscure: true,
+                    validator: (input) {
+                      if (input == null || input.isEmpty) {
+                        return "This field must be filled";
+                      }
+                      if (input != _passwordController.text) {
+                        return "Password do not match";
+                      }
+                      return null;
+                    },
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 34,
                   ),
                   CustomButton(
-                    onTap: () {},
+                    onTap: () async {
+                      if (_formKey.currentState!.validate()) {
+                        try {
+                          await UserSessionManager()
+                              .createUserWithEmailAndPassword(
+                                  _usernameController.text,
+                                  _confirmPasswordController.text);
+                          if (UserSessionManager.user != null &&
+                              context.mounted) {
+                            Navigator.pushNamedAndRemoveUntil(
+                                context,
+                                SetUsernameScreen.routeName,
+                                (route) =>
+                                    route.settings.name ==
+                                    LoginScreen.routeName);
+                          }
+                        } on FirebaseAuthException catch (e) {
+                          if (context.mounted) {
+                            showSnackBar(context, e.message!);
+                          }
+                        }
+                      }
+                    },
                     text: 'Sign Up',
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 15,
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Invalid Password and Confirm Password",
-                        style:
-                            TextStyle(fontSize: 17, color: Color(0xFFFF0000)),
-                      ),
-                    ],
                   ),
                 ],
               ),

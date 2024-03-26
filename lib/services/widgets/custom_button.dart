@@ -4,8 +4,13 @@ class CustomButton extends StatelessWidget {
   final VoidCallback onTap;
   final String text;
   final double radius;
+  final bool enable;
   const CustomButton(
-      {super.key, required this.onTap, required this.text, this.radius = 7.0});
+      {super.key,
+      required this.onTap,
+      required this.text,
+      this.radius = 7.0,
+      this.enable = true});
 
   @override
   Widget build(BuildContext context) {
@@ -22,21 +27,22 @@ class CustomButton extends StatelessWidget {
         ],
       ),
       child: ElevatedButton(
-        onPressed: onTap,
-        child: Text(
-          text,
-          style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-        ),
+        onPressed: enable ? onTap : null,
         style: ElevatedButton.styleFrom(
             minimumSize: Size(
               width,
               50,
             ),
-            foregroundColor: Color(0xFFFFFFFF),
-            backgroundColor: Color(0xFF111111),
+            foregroundColor: const Color(0xFFFFFFFF),
+            backgroundColor:
+                enable ? const Color(0xFF111111) : Color.fromARGB(255, 255, 255, 255),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(radius),
             )),
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+        ),
       ),
     );
   }
