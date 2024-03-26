@@ -1,10 +1,14 @@
+import 'package:chess_flutter/provider/game_provider.dart';
 import 'package:chess_flutter/firebase_options.dart';
 import 'package:chess_flutter/screens/create_game_screen.dart';
 import 'package:chess_flutter/screens/set_username_screen.dart';
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
+import 'package:chess_flutter/screens/sample_screen.dart';
 import 'package:chess_flutter/screens/sign_up_screen.dart';
+import 'package:provider/provider.dart';
 import 'package:chess_flutter/services/style/color.dart';
+import 'package:chess_flutter/screens/game_screen.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
