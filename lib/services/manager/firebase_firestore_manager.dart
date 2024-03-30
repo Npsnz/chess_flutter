@@ -27,4 +27,8 @@ class FirebaseFirestoreManager {
     final data = await _firestore.collection("users").doc(uid).get();
     return data.data()!;
   }
+
+  void addFriend(String uid){
+    _firestore.collection("users").doc(uid).update({"alreadyReadAllMessage": false});
+  }
 }

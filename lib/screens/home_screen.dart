@@ -12,6 +12,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide User;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import "package:image_picker/image_picker.dart";
 import 'package:chess_flutter/services/widgets/custom_profile_image.dart';
@@ -266,8 +267,7 @@ class _FriendPageState extends State<FriendPage> {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20.0),
-        child: Column(
-          children: [
+        child: Column(children: [
           const SizedBox(
             height: 20,
           ),
@@ -291,7 +291,7 @@ class _FriendPageState extends State<FriendPage> {
               }
               if (searchUsernameBar.usernameController.text.isEmpty) {
                 return FutureBuilder(
-                    future: friendsSection(friendUids),
+                    future: friendsSection(friendUids:  friendUids),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.done) {
                         return snapshot.data as Widget;
@@ -303,11 +303,15 @@ class _FriendPageState extends State<FriendPage> {
               var searchedResultUids = searchUsernameBar.searchedResultUids;
               if (searchedResultUids.isNotEmpty) {
                 filterFriendsAndSuggestion(searchedResultUids);
-                Future fSection = friendsSection(searchedFriendUids);
+                Future fSection = friendsSection(
+                    friendUids: searchedFriendUids, isSearching: true);
                 Future sSection = suggestionsSection(searchedSuggestionUids);
                 return FutureBuilder(
                     future: Future.wait([fSection, sSection]),
                     builder: (context, snapshot) {
+                      if (searchedSuggestionUids.isEmpty) {
+                        return snapshot.data![0] as Widget;
+                      }
                       if (snapshot.connectionState == ConnectionState.done) {
                         return Expanded(
                             child: Column(
@@ -367,15 +371,32 @@ class _FriendPageState extends State<FriendPage> {
       ],
     );
   }
-  Future<Widget> friendsSection(List<dynamic> friendUids) async {
-    return Flexible(
+
+  Future<Widget> friendsSection(
+      {required List<dynamic> friendUids, bool isSearching = false}) async {
+    if (isSearching == false) {
+      return Expanded(
+        child: Column(
+          children: [
+            topSection("Friends", friendUids.length),
+            const SizedBox(
+              height: 20,
+            ),
+            await userListColumn(userUids: friendUids, type: "friend"),
+          ],
+        ),
+      );
+    }
+    return Container(
+      constraints:
+          BoxConstraints(maxHeight: MediaQuery.of(context).size.height / 5),
       child: Column(
         children: [
           topSection("Friends", friendUids.length),
           const SizedBox(
             height: 20,
           ),
-          await userListColumn(friendUids),
+          await userListColumn(userUids: friendUids, type: "friend"),
         ],
       ),
     );
@@ -389,27 +410,31 @@ class _FriendPageState extends State<FriendPage> {
           const SizedBox(
             height: 20,
           ),
-          await userListColumn(suggestionUids),
+          await userListColumn(userUids: suggestionUids, type: "suggestion"),
         ],
       ),
     );
   }
 
-  Future<Widget> userListColumn(List<dynamic> friendUids) async {
-    List<Widget> friendItems = [];
-    for (var friendUid in friendUids) {
-      friendItems.add(await friendItem(friendUid));
-      friendItems.add(const Divider());
+  Future<Widget> userListColumn(
+      {required List<dynamic> userUids, String type = "friend"}) async {
+    List<Widget> userItems = [];
+    if (userUids.isEmpty) {
+      return const Text("No friends found.");
+    }
+    for (var userUid in userUids) {
+      userItems.add(await userItem(uid: userUid, type: type));
+      userItems.add(const Divider());
     }
     return Flexible(
       child: ListView(
         padding: EdgeInsets.zero,
-        children: friendItems,
+        children: userItems,
       ),
     );
   }
 
-  Future<Widget> friendItem(String uid) async {
+  Future<Widget> userItem({required String uid, String type = "friend"}) async {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
     Map<String, dynamic> friend =
@@ -461,15 +486,19 @@ class _FriendPageState extends State<FriendPage> {
         Row(
           children: [
             TextButton(
-              onPressed: () {},
+              onPressed: () {
+                if (type == "suggestion") {
+                  FirebaseFirestoreManager().addFriend(uid);
+                }
+              },
               style: const ButtonStyle(
                 backgroundColor: MaterialStatePropertyAll(Color(0xffD6D9E7)),
               ),
-              child: const Padding(
-                padding: EdgeInsets.fromLTRB(5, 0, 5, 0),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(5, 0, 5, 0),
                 child: Text(
-                  "Match",
-                  style: TextStyle(
+                  type == "friend" ? "Match" : "Add Friend",
+                  style: const TextStyle(
                       color: Colors.black,
                       fontWeight: FontWeight.bold,
                       fontSize: 17),
