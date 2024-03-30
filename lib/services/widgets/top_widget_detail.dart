@@ -1,5 +1,4 @@
 import 'package:chess_flutter/models/chess_piece.dart';
-import 'package:chess_flutter/services/widgets/lost_pieces_widget.dart';
 import 'package:flutter/material.dart';
 
 class TopWidgetDetail extends StatefulWidget {

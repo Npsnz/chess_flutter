@@ -1,4 +1,3 @@
-import 'package:chess_flutter/models/user.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/screens/set_username_screen.dart';
 import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
@@ -10,7 +9,6 @@ import 'package:chess_flutter/services/widgets/search_username_bar.dart';
 import 'package:chess_flutter/screens/create_game_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide User;
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import "package:image_picker/image_picker.dart";
@@ -266,8 +264,7 @@ class _FriendPageState extends State<FriendPage> {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20.0),
-        child: Column(
-          children: [
+        child: Column(children: [
           const SizedBox(
             height: 20,
           ),
@@ -367,6 +364,7 @@ class _FriendPageState extends State<FriendPage> {
       ],
     );
   }
+
   Future<Widget> friendsSection(List<dynamic> friendUids) async {
     return Flexible(
       child: Column(
