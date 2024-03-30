@@ -79,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   CustomTextField(
                     controller: _usernameController,
-                    hintText: 'Username',
+                    hintText: 'Email',
                     validator: validator,
                   ),
                   const SizedBox(

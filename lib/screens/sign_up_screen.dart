@@ -72,7 +72,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   CustomTextField(
                     controller: _usernameController,
-                    hintText: 'Username',
+                    hintText: 'Email',
                     validator: (input) {
                       if (input == null || input.isEmpty) {
                         return "This field must be filled";
