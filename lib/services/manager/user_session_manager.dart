@@ -118,7 +118,7 @@ class UserSessionManager {
   }
 
   //กดปุ่มรับเพื่อน
-  Future<void> acceptFriend(String uid) async {
+  static Future<void> acceptFriend(String uid) async {
     //TODO: implement acceptFriend
     //add friend to user's friend list
     _user!.friends.add(uid);
@@ -132,7 +132,7 @@ class UserSessionManager {
     await deleteMessage(uid);
   }
 
-  Future<void> deleteMessage(String fromUid) async {
+  static Future<void> deleteMessage(String fromUid) async {
     await FirebaseFirestore.instance
         .collection("messages")
         .doc(FirebaseAuth.instance.currentUser?.uid)

@@ -8,8 +8,11 @@ import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/search_room_id_bar.dart';
 import 'package:chess_flutter/services/widgets/search_username_bar.dart';
 import 'package:chess_flutter/screens/create_game_screen.dart';
+import 'package:chess_flutter/services/widgets/top_section.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide User;
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -342,35 +345,6 @@ class _FriendPageState extends State<FriendPage> {
     }
   }
 
-  Widget topSection(String text, int numberOfUser) {
-    return Row(
-      children: [
-        Text(
-          text,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-        const SizedBox(
-          width: 10,
-        ),
-        Container(
-          decoration: BoxDecoration(
-              color: const Color(0xffBFC2CF),
-              borderRadius: BorderRadius.circular(8)),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
-            child: Text(
-              numberOfUser.toString(),
-              style: const TextStyle(
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   Future<Widget> friendsSection(
       {required List<dynamic> friendUids, bool isSearching = false}) async {
     if (isSearching == false) {
@@ -504,16 +478,6 @@ class _FriendPageState extends State<FriendPage> {
                 ),
               ),
             ),
-            TextButton(
-                onPressed: () {},
-                style: const ButtonStyle(
-                    padding: MaterialStatePropertyAll(
-                        EdgeInsets.fromLTRB(15, 0, 0, 0)),
-                    minimumSize: MaterialStatePropertyAll(Size(0, 0))),
-                child: const Icon(
-                  Icons.more_vert,
-                  color: Colors.white,
-                )),
           ],
         )
       ],
@@ -529,6 +493,26 @@ class MessagesPage extends StatefulWidget {
 }
 
 class _MessagesPageState extends State<MessagesPage> {
+  var messageList = [];
+  var userInfoList = [];
+
+  Future<void> fetchData() async {
+    messageList = [];
+    var messages = await FirebaseFirestore.instance
+        .collection("messages")
+        .doc(FirebaseAuth.instance.currentUser?.uid)
+        .collection("messageList")
+        .get();
+    for (var message in messages.docs) {
+      messageList.add(message.data());
+    }
+    for (var message in messageList) {
+      var user =
+          await FirebaseFirestoreManager().getUserByUid(message["fromUid"]);
+      userInfoList.add(user);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -546,36 +530,24 @@ class _MessagesPageState extends State<MessagesPage> {
               width: 280,
             ),
           ),
-          Row(
-            children: [
-              const Text(
-                "Messages",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-              const SizedBox(
-                width: 10,
-              ),
-              Container(
-                decoration: BoxDecoration(
-                    color: const Color(0xffBFC2CF),
-                    borderRadius: BorderRadius.circular(8)),
-                child: const Padding(
-                  padding: EdgeInsets.fromLTRB(8, 2, 8, 2),
-                  child: Text(
-                    "3",
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16),
-                  ),
-                ),
-              ),
-            ],
+          FutureBuilder(
+            future: fetchData(),
+            builder: (BuildContext context, AsyncSnapshot<dynamic> snapshot) {
+              if (snapshot.connectionState == ConnectionState.done) {
+                return Expanded(
+                  child: Column(children: [
+                    topSection("Messages", messageList.length),
+                    const SizedBox(
+                      height: 20,
+                    ),
+                    messageListColumn()
+                  ]),
+                );
+              } else {
+                return const CircularProgressIndicator();
+              }
+            },
           ),
-          const SizedBox(
-            height: 20,
-          ),
-          messageListColumn()
         ]),
       ),
     );
@@ -583,101 +555,113 @@ class _MessagesPageState extends State<MessagesPage> {
 
   Widget messageListColumn() {
     return Expanded(
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          messageItem("Nelson", "I want to compete with you.", "Today"),
-          const Divider(),
-          messageItem(
-              "Nelson", "You and Nelson become a friends!", "4 days ago"),
-          const Divider(),
-          messageItem(
-              "Nelson", "Nelson invite you to be friends.", "4 days ago")
-        ],
-      ),
-    );
+        child: ListView.builder(
+            padding: EdgeInsets.zero,
+            itemCount: messageList.length,
+            itemBuilder: (context, index) => messageItem(
+                  messageList[index],
+                  userInfoList[index],
+                )));
   }
 
-  Widget messageItem(String name, String text, String sinceDate) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget messageItem(Map<String, dynamic> message, Map<String, dynamic> user) {
+    double width = MediaQuery.of(context).size.width;
+    String text = message["message"];
+    String sinceDate = "1 day ago";
+
+    return Column(
       children: [
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Image.asset(
-              "assets/images/$name.png",
-              scale: 4,
-            ),
-            const SizedBox(
-              width: 10,
-            ),
-            Column(
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  name,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 18),
+                CustomProfileImage(
+                  image: Image.network(user["profileImagesUrl"]),
+                  height: width / 6,
+                  width: width / 6,
                 ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width / 2.5,
-                  child: Text(
-                    text,
-                  ),
-                )
+                const SizedBox(
+                  width: 10,
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      user["username"],
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 18),
+                    ),
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width / 2.5,
+                      child: Text(
+                        text,
+                      ),
+                    )
+                  ],
+                ),
               ],
             ),
-          ],
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(sinceDate),
-            Row(
-              children: text == "I want to compete with you."
-                  ? [
-                      TextButton(
-                        onPressed: () {},
-                        style: ButtonStyle(
-                            minimumSize:
-                                const MaterialStatePropertyAll(Size(35, 35)),
-                            padding: const MaterialStatePropertyAll(
-                                EdgeInsets.fromLTRB(0, 0, 0, 0)),
-                            backgroundColor: const MaterialStatePropertyAll(
-                                Color(0xff93DA86)),
-                            shape: MaterialStatePropertyAll(
-                                RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6)))),
-                        child: const Icon(
-                          LucideIcons.check,
-                          color: Colors.black,
-                        ),
-                      ),
-                      const SizedBox(
-                        width: 10,
-                      ),
-                      TextButton(
-                          onPressed: () {},
-                          style: ButtonStyle(
-                              minimumSize:
-                                  const MaterialStatePropertyAll(Size(35, 35)),
-                              padding: const MaterialStatePropertyAll(
-                                  EdgeInsets.fromLTRB(1, 1, 1, 1)),
-                              backgroundColor: const MaterialStatePropertyAll(
-                                  Color(0xffFF5A5A)),
-                              shape: MaterialStatePropertyAll(
-                                  RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(6)))),
-                          child: const Icon(
-                            LucideIcons.x,
-                            color: Colors.black,
-                          ))
-                    ]
-                  : [],
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(sinceDate),
+                Row(
+                  children: text == "Friend request sent"
+                      ? [
+                          TextButton(
+                            onPressed: () {
+                              UserSessionManager.acceptFriend(message["fromUid"]);
+                              setState(() {
+                                
+                              });
+                            },
+                            style: ButtonStyle(
+                                minimumSize: const MaterialStatePropertyAll(
+                                    Size(35, 35)),
+                                padding: const MaterialStatePropertyAll(
+                                    EdgeInsets.fromLTRB(0, 0, 0, 0)),
+                                backgroundColor: const MaterialStatePropertyAll(
+                                    Color(0xff93DA86)),
+                                shape: MaterialStatePropertyAll(
+                                    RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(6)))),
+                            child: const Icon(
+                              LucideIcons.check,
+                              color: Colors.black,
+                            ),
+                          ),
+                          const SizedBox(
+                            width: 10,
+                          ),
+                          TextButton(
+                              onPressed: () {},
+                              style: ButtonStyle(
+                                  minimumSize: const MaterialStatePropertyAll(
+                                      Size(35, 35)),
+                                  padding: const MaterialStatePropertyAll(
+                                      EdgeInsets.fromLTRB(1, 1, 1, 1)),
+                                  backgroundColor:
+                                      const MaterialStatePropertyAll(
+                                          Color(0xffFF5A5A)),
+                                  shape: MaterialStatePropertyAll(
+                                      RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(6)))),
+                              child: const Icon(
+                                LucideIcons.x,
+                                color: Colors.black,
+                              ))
+                        ]
+                      : [],
+                )
+              ],
             )
           ],
-        )
+        ),
+        const Divider()
       ],
     );
   }
