@@ -1,7 +1,3 @@
-import 'package:chess_flutter/models/chess_piece.dart';
-import 'package:provider/provider.dart';
-import 'package:chess_flutter/provider/game_provider.dart';
-import 'package:chess_flutter/services/widgets/lost_pieces_widget.dart';
 import 'package:flutter/material.dart';
 
 class BottomWidgetDetail extends StatefulWidget {

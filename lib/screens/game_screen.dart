@@ -1,8 +1,6 @@
-import 'package:chess_flutter/models/chess_piece.dart';
 import 'package:chess_flutter/models/game_board.dart';
 import 'package:chess_flutter/services/style/color.dart';
 import 'package:chess_flutter/services/widgets/bottom_widget_detail.dart';
-import 'package:chess_flutter/services/widgets/lost_pieces_widget.dart';
 import 'package:chess_flutter/services/widgets/top_widget_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
