@@ -290,7 +290,7 @@ class _FriendPageState extends State<FriendPage> {
               }
               if (searchUsernameBar.usernameController.text.isEmpty) {
                 return FutureBuilder(
-                    future: friendsSection(friendUids:  friendUids),
+                    future: friendsSection(friendUids: friendUids),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.done) {
                         return snapshot.data as Widget;
@@ -545,10 +545,6 @@ class _MessagesPageState extends State<MessagesPage> {
               height: 120,
               width: 280,
             ),
-          ),
-          SearchUsernameBar(),
-          const SizedBox(
-            height: 20,
           ),
           Row(
             children: [
