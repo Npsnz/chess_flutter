@@ -94,20 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(
                     height: 14,
                   ),
-                  const Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(
-                        "Forgot Password",
-                        style: TextStyle(
-                            fontSize: 16,
-                            decorationThickness: 2.0,
-                            decoration: TextDecoration.underline,
-                            decorationColor: Color(0xFFDBDBDB),
-                            color: Color(0xFFDBDBDB)),
-                      ),
-                    ],
-                  ),
+                 
                   const SizedBox(
                     height: 34,
                   ),
