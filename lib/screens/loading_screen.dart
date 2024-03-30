@@ -12,7 +12,7 @@ class LoadingScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Image.asset(
-                "assets/images/logo.png",
+                "assets/images/loading_logo.png",
                 height: 500,
               ),
             ],

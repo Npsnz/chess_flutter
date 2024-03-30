@@ -106,7 +106,14 @@ class _HomePageState extends State<HomePage> {
         padding: const EdgeInsets.all(20.0),
         child: Column(children: [
           const SizedBox(
-            height: 130,
+            height: 20,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14.0),
+            child: Image.asset(
+              "assets/images/home_logo.png",
+              height: 120,
+            ),
           ),
           const SearchRoomIdBar(),
           const SizedBox(
@@ -262,7 +269,15 @@ class _FriendPageState extends State<FriendPage> {
         child: Column(
           children: [
           const SizedBox(
-            height: 130,
+            height: 20,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14.0),
+            child: Image.asset(
+              "assets/images/friends_logo.png",
+              height: 120,
+              width: 280,
+            ),
           ),
           searchUsernameBar,
           const SizedBox(
@@ -353,7 +368,7 @@ class _FriendPageState extends State<FriendPage> {
     );
   }
   Future<Widget> friendsSection(List<dynamic> friendUids) async {
-    return Expanded(
+    return Flexible(
       child: Column(
         children: [
           topSection("Friends", friendUids.length),
@@ -367,7 +382,7 @@ class _FriendPageState extends State<FriendPage> {
   }
 
   Future<Widget> suggestionsSection(List<dynamic> suggestionUids) async {
-    return Expanded(
+    return Flexible(
       child: Column(
         children: [
           topSection("Suggestions", searchedSuggestionUids.length),
@@ -386,7 +401,7 @@ class _FriendPageState extends State<FriendPage> {
       friendItems.add(await friendItem(friendUid));
       friendItems.add(const Divider());
     }
-    return Expanded(
+    return Flexible(
       child: ListView(
         padding: EdgeInsets.zero,
         children: friendItems,
@@ -493,7 +508,15 @@ class _MessagesPageState extends State<MessagesPage> {
         padding: const EdgeInsets.all(20.0),
         child: Column(children: [
           const SizedBox(
-            height: 130,
+            height: 20,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14.0),
+            child: Image.asset(
+              "assets/images/messages_logo.png",
+              height: 120,
+              width: 280,
+            ),
           ),
           SearchUsernameBar(),
           const SizedBox(
@@ -651,7 +674,7 @@ class _SettingsPageState extends State<SettingsPage> {
       child: Column(
         children: [
           const SizedBox(
-            height: 30,
+            height: 50,
           ),
           profileSection(),
           const Divider(),
