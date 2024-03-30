@@ -2,7 +2,6 @@ import 'package:chess_flutter/models/cal_candidate_moves.dart';
 import 'package:chess_flutter/models/chess_piece.dart';
 import 'package:chess_flutter/models/square.dart';
 import 'package:chess_flutter/provider/game_provider.dart';
-import 'package:chess_flutter/services/style/color.dart';
 import 'package:chess_flutter/services/style/seperate_square_method.dart';
 import 'package:flutter/material.dart';
 
