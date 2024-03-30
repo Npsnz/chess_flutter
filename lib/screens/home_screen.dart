@@ -1,6 +1,7 @@
 import 'package:chess_flutter/models/user.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/screens/set_username_screen.dart';
+import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
 import 'package:chess_flutter/services/manager/firebase_storage_manager.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
@@ -98,7 +99,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -233,74 +233,175 @@ class FriendPage extends StatefulWidget {
 }
 
 class _FriendPageState extends State<FriendPage> {
+  late SearchUsernameBar searchUsernameBar;
+  List<dynamic> friendUids = UserSessionManager.user.friends;
+  List<dynamic> searchedFriendUids = [];
+  List<dynamic> searchedSuggestionUids = [];
+  @override
+  void initState() {
+    super.initState();
+    searchUsernameBar = SearchUsernameBar();
+
+    final docRef = FirebaseFirestore.instance
+        .collection("users")
+        .doc(FirebaseAuth.instance.currentUser?.uid);
+    docRef.snapshots().listen((snapshot) {
+      if (friendUids != snapshot.data()!["friends"]) {
+        setState(() {
+          friendUids = snapshot.data()!["friends"];
+        });
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20.0),
-        child: Column(children: [
+        child: Column(
+          children: [
           const SizedBox(
             height: 130,
           ),
-          const SearchUsernameBar(),
+          searchUsernameBar,
           const SizedBox(
             height: 20,
           ),
-          Row(
-            children: [
-              const Text(
-                "Friends",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-              const SizedBox(
-                width: 10,
-              ),
-              Container(
-                decoration: BoxDecoration(
-                    color: const Color(0xffBFC2CF),
-                    borderRadius: BorderRadius.circular(8)),
-                child: const Padding(
-                  padding: EdgeInsets.fromLTRB(8, 2, 8, 2),
-                  child: Text(
-                    "3",
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16),
-                  ),
-                ),
-              ),
-            ],
+          ValueListenableBuilder<bool>(
+            valueListenable: searchUsernameBar.isSearching,
+            builder: (context, isSearching, child) {
+              if (isSearching) {
+                return const CircularProgressIndicator();
+              }
+              if (searchUsernameBar.usernameController.text.isEmpty) {
+                return FutureBuilder(
+                    future: friendsSection(friendUids),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.done) {
+                        return snapshot.data as Widget;
+                      } else {
+                        return const CircularProgressIndicator();
+                      }
+                    });
+              }
+              var searchedResultUids = searchUsernameBar.searchedResultUids;
+              if (searchedResultUids.isNotEmpty) {
+                filterFriendsAndSuggestion(searchedResultUids);
+                Future fSection = friendsSection(searchedFriendUids);
+                Future sSection = suggestionsSection(searchedSuggestionUids);
+                return FutureBuilder(
+                    future: Future.wait([fSection, sSection]),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.done) {
+                        return Expanded(
+                            child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [snapshot.data![0], snapshot.data![1]],
+                        ));
+                      } else {
+                        return const CircularProgressIndicator();
+                      }
+                    });
+              }
+              return const Text("No results found.");
+            },
           ),
-          const SizedBox(
-            height: 20,
-          ),
-          friendListColumn()
         ]),
       ),
     );
   }
 
-  Widget friendListColumn() {
+  void filterFriendsAndSuggestion(List<dynamic> searchedResultUids) {
+    searchedFriendUids = [];
+    searchedSuggestionUids = [];
+    for (var uid in searchedResultUids) {
+      if (friendUids.contains(uid)) {
+        searchedFriendUids.add(uid);
+      } else {
+        searchedSuggestionUids.add(uid);
+      }
+    }
+  }
+
+  Widget topSection(String text, int numberOfUser) {
+    return Row(
+      children: [
+        Text(
+          text,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        const SizedBox(
+          width: 10,
+        ),
+        Container(
+          decoration: BoxDecoration(
+              color: const Color(0xffBFC2CF),
+              borderRadius: BorderRadius.circular(8)),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
+            child: Text(
+              numberOfUser.toString(),
+              style: const TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+  Future<Widget> friendsSection(List<dynamic> friendUids) async {
     return Expanded(
-      child: ListView(
-        padding: EdgeInsets.zero,
+      child: Column(
         children: [
-          friendItem("Nelson", 1300),
-          const Divider(),
-          friendItem("Aron", 1100),
-          const Divider(),
-          friendItem("Elani", 900),
-          const Divider(),
+          topSection("Friends", friendUids.length),
+          const SizedBox(
+            height: 20,
+          ),
+          await userListColumn(friendUids),
         ],
       ),
     );
   }
 
-  Widget friendItem(String name, int elo) {
+  Future<Widget> suggestionsSection(List<dynamic> suggestionUids) async {
+    return Expanded(
+      child: Column(
+        children: [
+          topSection("Suggestions", searchedSuggestionUids.length),
+          const SizedBox(
+            height: 20,
+          ),
+          await userListColumn(suggestionUids),
+        ],
+      ),
+    );
+  }
+
+  Future<Widget> userListColumn(List<dynamic> friendUids) async {
+    List<Widget> friendItems = [];
+    for (var friendUid in friendUids) {
+      friendItems.add(await friendItem(friendUid));
+      friendItems.add(const Divider());
+    }
+    return Expanded(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: friendItems,
+      ),
+    );
+  }
+
+  Future<Widget> friendItem(String uid) async {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
+    Map<String, dynamic> friend =
+        await FirebaseFirestoreManager().getUserByUid(uid);
+    String username = friend["username"];
+    String elo = friend["elo"].toString();
+    Image profileImage = Image.network(friend["profileImagesUrl"]);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -308,9 +409,7 @@ class _FriendPageState extends State<FriendPage> {
         Row(
           children: [
             CustomProfileImage(
-              image: Image.asset(
-                "assets/images/$name.png",
-              ),
+              image: profileImage,
               height: width / 6,
               width: width / 6,
             ),
@@ -321,7 +420,7 @@ class _FriendPageState extends State<FriendPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  name,
+                  username,
                   style: const TextStyle(
                       fontWeight: FontWeight.bold, fontSize: 18),
                 ),
@@ -337,7 +436,7 @@ class _FriendPageState extends State<FriendPage> {
                     const SizedBox(
                       width: 5,
                     ),
-                    Text(elo.toString())
+                    Text(elo)
                   ],
                 )
               ],
@@ -396,7 +495,7 @@ class _MessagesPageState extends State<MessagesPage> {
           const SizedBox(
             height: 130,
           ),
-          const SearchUsernameBar(),
+          SearchUsernameBar(),
           const SizedBox(
             height: 20,
           ),
