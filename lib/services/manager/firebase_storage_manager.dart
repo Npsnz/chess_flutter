@@ -12,4 +12,5 @@ class FirebaseStorageManager {
     await fileRefToUpload.putFile(File(filePath));
     return await fileRefToUpload.getDownloadURL();
   }
+  
 }

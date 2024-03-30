@@ -1,6 +1,7 @@
 import 'package:chess_flutter/screens/set_username_screen.dart';
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
+import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/method/show_snack_bar.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
@@ -121,6 +122,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               .createUserWithEmailAndPassword(
                                   _usernameController.text,
                                   _confirmPasswordController.text);
+                          /*await FirebaseFirestoreManager()
+                              .createMessageDocForNewUser();*/
                           if (UserSessionManager.user != null &&
                               context.mounted) {
                             Navigator.pushNamedAndRemoveUntil(

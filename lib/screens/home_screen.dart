@@ -1,13 +1,16 @@
 import 'package:chess_flutter/models/user.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/screens/set_username_screen.dart';
+import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
 import 'package:chess_flutter/services/manager/firebase_storage_manager.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
-import 'package:chess_flutter/services/widgets/search_bar.dart';
+import 'package:chess_flutter/services/widgets/search_room_id_bar.dart';
+import 'package:chess_flutter/services/widgets/search_username_bar.dart';
 import 'package:chess_flutter/screens/create_game_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide User;
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import "package:image_picker/image_picker.dart";
@@ -24,6 +27,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int indexBottomNav = 0;
   List bottomNavPages = [];
+  bool alreadyReadAllMessage = true;
   @override
   void initState() {
     super.initState();
@@ -33,6 +37,20 @@ class _HomeScreenState extends State<HomeScreen> {
       const MessagesPage(),
       const SettingsPage()
     ];
+    final docRef = FirebaseFirestore.instance
+        .collection("users")
+        .doc(FirebaseAuth.instance.currentUser?.uid);
+    docRef.snapshots().listen((snapshot) {
+      if (snapshot.data()!["alreadyReadAllMessage"]) {
+        setState(() {
+          alreadyReadAllMessage = true;
+        });
+      } else {
+        setState(() {
+          alreadyReadAllMessage = false;
+        });
+      }
+    });
   }
 
   @override
@@ -42,19 +60,31 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         selectedItemColor: Colors.white,
-        items: const [
-          BottomNavigationBarItem(
+        items: [
+          const BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined), label: 'Home'),
-          BottomNavigationBarItem(
+          const BottomNavigationBarItem(
               icon: Icon(LucideIcons.users2), label: 'Friends'),
           BottomNavigationBarItem(
-              icon: Icon(LucideIcons.mail), label: 'Massages'),
-          BottomNavigationBarItem(
+              icon: (alreadyReadAllMessage)
+                  ? const Icon(LucideIcons.mail)
+                  : const Badge(
+                      backgroundColor: Colors.red,
+                      child: Icon(LucideIcons.mail),
+                    ),
+              label: 'Massages'),
+          const BottomNavigationBarItem(
               icon: Icon(LucideIcons.settings), label: 'Settings'),
         ],
         currentIndex: indexBottomNav,
         onTap: (value) => setState(() {
           indexBottomNav = value;
+          if (indexBottomNav == 2) {
+            FirebaseFirestore.instance
+                .collection("users")
+                .doc(FirebaseAuth.instance.currentUser?.uid)
+                .update({"alreadyReadAllMessage": true});
+          }
         }),
       ),
     );
@@ -85,7 +115,7 @@ class _HomePageState extends State<HomePage> {
               height: 120,
             ),
           ),
-          CustomSearchBar.searchRoomWidget(),
+          const SearchRoomIdBar(),
           const SizedBox(
             height: 20,
           ),
@@ -210,12 +240,34 @@ class FriendPage extends StatefulWidget {
 }
 
 class _FriendPageState extends State<FriendPage> {
+  late SearchUsernameBar searchUsernameBar;
+  List<dynamic> friendUids = UserSessionManager.user.friends;
+  List<dynamic> searchedFriendUids = [];
+  List<dynamic> searchedSuggestionUids = [];
+  @override
+  void initState() {
+    super.initState();
+    searchUsernameBar = SearchUsernameBar();
+
+    final docRef = FirebaseFirestore.instance
+        .collection("users")
+        .doc(FirebaseAuth.instance.currentUser?.uid);
+    docRef.snapshots().listen((snapshot) {
+      if (friendUids != snapshot.data()!["friends"]) {
+        setState(() {
+          friendUids = snapshot.data()!["friends"];
+        });
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20.0),
-        child: Column(children: [
+        child: Column(
+          children: [
           const SizedBox(
             height: 20,
           ),
@@ -227,64 +279,144 @@ class _FriendPageState extends State<FriendPage> {
               width: 280,
             ),
           ),
-          CustomSearchBar.searchUserNameWidget(),
+          searchUsernameBar,
           const SizedBox(
             height: 20,
           ),
-          Row(
-            children: [
-              const Text(
-                "Friends",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-              const SizedBox(
-                width: 10,
-              ),
-              Container(
-                decoration: BoxDecoration(
-                    color: const Color(0xffBFC2CF),
-                    borderRadius: BorderRadius.circular(8)),
-                child: const Padding(
-                  padding: EdgeInsets.fromLTRB(8, 2, 8, 2),
-                  child: Text(
-                    "3",
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16),
-                  ),
-                ),
-              ),
-            ],
+          ValueListenableBuilder<bool>(
+            valueListenable: searchUsernameBar.isSearching,
+            builder: (context, isSearching, child) {
+              if (isSearching) {
+                return const CircularProgressIndicator();
+              }
+              if (searchUsernameBar.usernameController.text.isEmpty) {
+                return FutureBuilder(
+                    future: friendsSection(friendUids),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.done) {
+                        return snapshot.data as Widget;
+                      } else {
+                        return const CircularProgressIndicator();
+                      }
+                    });
+              }
+              var searchedResultUids = searchUsernameBar.searchedResultUids;
+              if (searchedResultUids.isNotEmpty) {
+                filterFriendsAndSuggestion(searchedResultUids);
+                Future fSection = friendsSection(searchedFriendUids);
+                Future sSection = suggestionsSection(searchedSuggestionUids);
+                return FutureBuilder(
+                    future: Future.wait([fSection, sSection]),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.done) {
+                        return Expanded(
+                            child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [snapshot.data![0], snapshot.data![1]],
+                        ));
+                      } else {
+                        return const CircularProgressIndicator();
+                      }
+                    });
+              }
+              return const Text("No results found.");
+            },
           ),
-          const SizedBox(
-            height: 20,
-          ),
-          friendListColumn()
         ]),
       ),
     );
   }
 
-  Widget friendListColumn() {
-    return Expanded(
-      child: ListView(
-        padding: EdgeInsets.zero,
+  void filterFriendsAndSuggestion(List<dynamic> searchedResultUids) {
+    searchedFriendUids = [];
+    searchedSuggestionUids = [];
+    for (var uid in searchedResultUids) {
+      if (friendUids.contains(uid)) {
+        searchedFriendUids.add(uid);
+      } else {
+        searchedSuggestionUids.add(uid);
+      }
+    }
+  }
+
+  Widget topSection(String text, int numberOfUser) {
+    return Row(
+      children: [
+        Text(
+          text,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        const SizedBox(
+          width: 10,
+        ),
+        Container(
+          decoration: BoxDecoration(
+              color: const Color(0xffBFC2CF),
+              borderRadius: BorderRadius.circular(8)),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
+            child: Text(
+              numberOfUser.toString(),
+              style: const TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+  Future<Widget> friendsSection(List<dynamic> friendUids) async {
+    return Flexible(
+      child: Column(
         children: [
-          friendItem("Nelson", 1300),
-          const Divider(),
-          friendItem("Aron", 1100),
-          const Divider(),
-          friendItem("Elani", 900),
-          const Divider(),
+          topSection("Friends", friendUids.length),
+          const SizedBox(
+            height: 20,
+          ),
+          await userListColumn(friendUids),
         ],
       ),
     );
   }
 
-  Widget friendItem(String name, int elo) {
+  Future<Widget> suggestionsSection(List<dynamic> suggestionUids) async {
+    return Flexible(
+      child: Column(
+        children: [
+          topSection("Suggestions", searchedSuggestionUids.length),
+          const SizedBox(
+            height: 20,
+          ),
+          await userListColumn(suggestionUids),
+        ],
+      ),
+    );
+  }
+
+  Future<Widget> userListColumn(List<dynamic> friendUids) async {
+    List<Widget> friendItems = [];
+    for (var friendUid in friendUids) {
+      friendItems.add(await friendItem(friendUid));
+      friendItems.add(const Divider());
+    }
+    return Flexible(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: friendItems,
+      ),
+    );
+  }
+
+  Future<Widget> friendItem(String uid) async {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
+    Map<String, dynamic> friend =
+        await FirebaseFirestoreManager().getUserByUid(uid);
+    String username = friend["username"];
+    String elo = friend["elo"].toString();
+    Image profileImage = Image.network(friend["profileImagesUrl"]);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -292,9 +424,7 @@ class _FriendPageState extends State<FriendPage> {
         Row(
           children: [
             CustomProfileImage(
-              image: Image.asset(
-                "assets/images/$name.png",
-              ),
+              image: profileImage,
               height: width / 6,
               width: width / 6,
             ),
@@ -305,7 +435,7 @@ class _FriendPageState extends State<FriendPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  name,
+                  username,
                   style: const TextStyle(
                       fontWeight: FontWeight.bold, fontSize: 18),
                 ),
@@ -321,7 +451,7 @@ class _FriendPageState extends State<FriendPage> {
                     const SizedBox(
                       width: 5,
                     ),
-                    Text(elo.toString())
+                    Text(elo)
                   ],
                 )
               ],
@@ -388,7 +518,7 @@ class _MessagesPageState extends State<MessagesPage> {
               width: 280,
             ),
           ),
-          CustomSearchBar.searchUserNameWidget(),
+          SearchUsernameBar(),
           const SizedBox(
             height: 20,
           ),
