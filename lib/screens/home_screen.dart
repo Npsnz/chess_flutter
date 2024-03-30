@@ -1,3 +1,4 @@
+import 'package:chess_flutter/models/user.dart';
 import 'package:chess_flutter/screens/login_screen.dart';
 import 'package:chess_flutter/screens/set_username_screen.dart';
 import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
@@ -484,9 +485,9 @@ class _FriendPageState extends State<FriendPage> {
         Row(
           children: [
             TextButton(
-              onPressed: () {
+              onPressed: () async {
                 if (type == "suggestion") {
-                  FirebaseFirestoreManager().addFriend(uid);
+                  await UserSessionManager.requestFriend(uid);
                 }
               },
               style: const ButtonStyle(

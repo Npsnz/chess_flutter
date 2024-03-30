@@ -1,8 +1,9 @@
+import 'package:chess_flutter/models/message.dart';
+import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class FirebaseFirestoreManager {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  
 
   Future<bool> usernameExists(String username) async {
     var result = await _firestore
@@ -12,8 +13,7 @@ class FirebaseFirestoreManager {
     return result.docs.isNotEmpty;
   }
 
-  Future<List<dynamic>>
-      getUserbyUsername(String text) async {
+  Future<List<dynamic>> getUserbyUsername(String text) async {
     final data = await _firestore
         .collection("users")
         .where("username", isGreaterThanOrEqualTo: text)
@@ -22,13 +22,14 @@ class FirebaseFirestoreManager {
   }
 
   //find username by uid
-  Future<Map<String, dynamic>> getUserByUid(
-      String uid) async {
+  Future<Map<String, dynamic>> getUserByUid(String uid) async {
     final data = await _firestore.collection("users").doc(uid).get();
     return data.data()!;
   }
 
-  void addFriend(String uid){
-    _firestore.collection("users").doc(uid).update({"alreadyReadAllMessage": false});
+  Future<void> notifyUser(String uid) async {
+    await _firestore.collection("users").doc(uid).update({
+      "alreadyReadAllMessage" : false,
+    });
   }
 }

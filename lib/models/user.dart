@@ -60,8 +60,6 @@ class User {
     };
   }
 
-  Future<void> addFriend() async {}
-
   void setProfileImageUrl(String url) {
     _profileImagesUrl = url;
   }

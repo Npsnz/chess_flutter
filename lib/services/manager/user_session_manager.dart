@@ -1,6 +1,9 @@
+import 'package:chess_flutter/models/message.dart';
 import 'package:chess_flutter/models/user.dart';
+import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide User;
+import 'package:firebase_core/firebase_core.dart';
 
 class UserSessionManager {
   static User?
@@ -92,6 +95,56 @@ class UserSessionManager {
     return DateTime.now().millisecondsSinceEpoch.toString();
   }
 
+  static Future<void> sendMessage(Message message, String toUid) async {
+    await FirebaseFirestore.instance
+        .collection("messages")
+        .doc(toUid)
+        .collection("messageList")
+        .add(message.toMap());
+  }
+
+  //กดปุ่มเพิ่มเพื่อน
+  static Future<void> requestFriend(String uid) async {
+    //TODO: implement addFriend
+    //send friend request to user
+    Message message = Message(
+        type: "add friend",
+        fromUid: FirebaseAuth.instance.currentUser!.uid,
+        message: "Friend request sent",
+        timestamp: Timestamp.now());
+    await sendMessage(message, uid);
+    //notify user that friend request sent
+    await FirebaseFirestoreManager().notifyUser(uid);
+  }
+
+  //กดปุ่มรับเพื่อน
+  Future<void> acceptFriend(String uid) async {
+    //TODO: implement acceptFriend
+    //add friend to user's friend list
+    _user!.friends.add(uid);
+    await updateUserData();
+    //update friend list of the other user
+    await FirebaseFirestore.instance
+        .collection("users")
+        .doc(uid)
+        .update({"friends": FieldValue.arrayUnion([FirebaseAuth.instance.currentUser?.uid])});
+    //delete message
+    await deleteMessage(uid);
+  }
+
+  Future<void> deleteMessage(String fromUid) async {
+    await FirebaseFirestore.instance
+        .collection("messages")
+        .doc(FirebaseAuth.instance.currentUser?.uid)
+        .collection("messageList")
+        .where("fromUid", isEqualTo: fromUid)
+        .get()
+        .then((value) {
+      value.docs.forEach((element) {
+        element.reference.delete();
+      });
+    });
+  }
 
   static get user => _user;
 }
