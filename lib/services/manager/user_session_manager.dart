@@ -26,12 +26,12 @@ class UserSessionManager {
 
   static Future<void> changeProfileImage(String url) async {
     (user as User).setProfileImageUrl(url);
-    await updateUserData();
+    await fetchUserData();
   }
 
   static Future<void> changeUsername(String username) async {
     (user as User).setUsername(username);
-    await updateUserData();
+    await fetchUserData();
   }
 
   static Future<void> signInWithEmailAndPassword(
@@ -79,11 +79,7 @@ class UserSessionManager {
     }
   }
 
-  static Future<void> updateUserData() async {
-    await FirebaseFirestore.instance
-        .collection("users")
-        .doc(FirebaseAuth.instance.currentUser?.uid)
-        .update(_user!.toMap());
+  static Future<void> fetchUserData() async {
     await FirebaseFirestore.instance
         .collection("users")
         .doc(FirebaseAuth.instance.currentUser?.uid)
@@ -121,6 +117,7 @@ class UserSessionManager {
         .update({
       "friendRequestsSent": FieldValue.arrayUnion([uid])
     });
+    fetchUserData();
     //notify user that friend request sent
     await FirebaseFirestoreManager().notifyUser(uid);
   }
@@ -130,16 +127,16 @@ class UserSessionManager {
     //TODO: implement acceptFriend
     //add friend to user's friend list
     _user!.friends.add(uid);
-    await updateUserData();
+    await fetchUserData();
     //update friend list of the other user
     await FirebaseFirestore.instance.collection("users").doc(uid).update({
       "friends": FieldValue.arrayUnion([FirebaseAuth.instance.currentUser?.uid])
     });
     //delete friend request
-    await FirebaseFirestore.instance
-        .collection("users")
-        .doc(uid)
-        .update({"friendRequestsSent": FieldValue.arrayRemove([FirebaseAuth.instance.currentUser?.uid])});
+    await FirebaseFirestore.instance.collection("users").doc(uid).update({
+      "friendRequestsSent":
+          FieldValue.arrayRemove([FirebaseAuth.instance.currentUser?.uid])
+    });
     //delete message
     await deleteMessage(uid);
   }
@@ -161,8 +158,10 @@ class UserSessionManager {
   // remove friends method
   static Future<void> removeFriend(String uid) async {
     // remove friend from user's friend list
-    _user!.friends.remove(uid);
-    await updateUserData();
+    FirebaseFirestore.instance.collection("users").doc(FirebaseAuth.instance.currentUser?.uid).update({
+      "friends": FieldValue.arrayRemove([uid])
+    });
+    await fetchUserData();
 
     // remove user from friend's friend list
     await FirebaseFirestore.instance.collection("users").doc(uid).update({

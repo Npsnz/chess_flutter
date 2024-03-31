@@ -303,6 +303,7 @@ class _FriendPageState extends State<FriendPage> {
                     });
               }
               var searchedResultUids = searchUsernameBar.searchedResultUids;
+              searchedResultUids.remove(FirebaseAuth.instance.currentUser?.uid);
               if (searchedResultUids.isNotEmpty) {
                 filterFriendsAndSuggestion(searchedResultUids);
                 Future fSection = friendsSection(
@@ -311,10 +312,10 @@ class _FriendPageState extends State<FriendPage> {
                 return FutureBuilder(
                     future: Future.wait([fSection, sSection]),
                     builder: (context, snapshot) {
-                      if (searchedSuggestionUids.isEmpty) {
-                        return snapshot.data![0] as Widget;
-                      }
                       if (snapshot.connectionState == ConnectionState.done) {
+                        if (searchedSuggestionUids.isEmpty) {
+                          return snapshot.data![0] as Widget;
+                        }
                         return Expanded(
                             child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -341,7 +342,6 @@ class _FriendPageState extends State<FriendPage> {
         searchedFriendUids.add(uid);
       } else {
         searchedSuggestionUids.add(uid);
-        searchedSuggestionUids.remove(FirebaseAuth.instance.currentUser?.uid);
       }
     }
   }
@@ -459,26 +459,7 @@ class _FriendPageState extends State<FriendPage> {
         ),
         Row(
           children: [
-            TextButton(
-              onPressed: () async {
-                if (type == "suggestion") {
-                  await UserSessionManager.requestFriend(uid);
-                }
-              },
-              style: const ButtonStyle(
-                backgroundColor: MaterialStatePropertyAll(Color(0xffD6D9E7)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(5, 0, 5, 0),
-                child: Text(
-                  type == "friend" ? "Match" : "Add Friend",
-                  style: const TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 17),
-                ),
-              ),
-            ),
+            actionButton(type, uid),
             if (type == "friend")
               IconButton(
                   onPressed: () async {
@@ -490,6 +471,57 @@ class _FriendPageState extends State<FriendPage> {
           ],
         )
       ],
+    );
+  }
+
+  Widget actionButton(String type, String uid) {
+    if (type == "friend") {
+      return const TextButton(
+        onPressed: null,
+        style: ButtonStyle(
+          backgroundColor: MaterialStatePropertyAll(Color(0xffD6D9E7)),
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(5, 0, 5, 0),
+          child: Text(
+            "Match",
+            style: TextStyle(
+                color: Colors.black, fontWeight: FontWeight.bold, fontSize: 17),
+          ),
+        ),
+      );
+    }
+    print(UserSessionManager.user.friendRequestsSent);
+    if (UserSessionManager.user.friendRequestsSent.contains(uid)) {
+      return TextButton(
+        onPressed: null,
+        style: ButtonStyle(
+            backgroundColor: const MaterialStatePropertyAll(Color(0xffD6D9E7)),
+            shape: MaterialStatePropertyAll(RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14))),
+            minimumSize: const MaterialStatePropertyAll(Size(100, 45))),
+        child: const Text(
+          "Request Sent",
+          style: TextStyle(
+              fontSize: 17, fontWeight: FontWeight.bold, color: Colors.black),
+        ),
+      );
+    }
+    return TextButton(
+      onPressed: () async {
+        await UserSessionManager.requestFriend(uid);
+        setState(() {});
+      },
+      style: ButtonStyle(
+          backgroundColor: const MaterialStatePropertyAll(Color(0xffD6D9E7)),
+          shape: MaterialStatePropertyAll(
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+          minimumSize: const MaterialStatePropertyAll(Size(100, 45))),
+      child: const Text(
+        "Add Friend",
+        style: TextStyle(
+            fontSize: 17, fontWeight: FontWeight.bold, color: Colors.black),
+      ),
     );
   }
 }
