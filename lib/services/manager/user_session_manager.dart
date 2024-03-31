@@ -114,6 +114,13 @@ class UserSessionManager {
         message: "Friend request sent",
         timestamp: Timestamp.now());
     await sendMessage(message, uid);
+    //add user to friend request sent list
+    await FirebaseFirestore.instance
+        .collection("users")
+        .doc(FirebaseAuth.instance.currentUser?.uid)
+        .update({
+      "friendRequestsSent": FieldValue.arrayUnion([uid])
+    });
     //notify user that friend request sent
     await FirebaseFirestoreManager().notifyUser(uid);
   }
@@ -128,6 +135,11 @@ class UserSessionManager {
     await FirebaseFirestore.instance.collection("users").doc(uid).update({
       "friends": FieldValue.arrayUnion([FirebaseAuth.instance.currentUser?.uid])
     });
+    //delete friend request
+    await FirebaseFirestore.instance
+        .collection("users")
+        .doc(FirebaseAuth.instance.currentUser?.uid)
+        .update({"friendRequestsSent": FieldValue.arrayRemove([uid])});
     //delete message
     await deleteMessage(uid);
   }
