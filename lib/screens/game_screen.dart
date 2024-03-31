@@ -62,16 +62,21 @@ class _GameScreenState extends State<GameScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const TopWidgetDetail(),
-            widget.room.whitePlayerUid == FirebaseAuth.instance.currentUser!.uid
+            widget.room.turn == FirebaseAuth.instance.currentUser!.uid
                 ? const GameBoard(
                     isWhitePlayer: true,
                   )
-                : Transform.rotate(
-                    angle: pi, // 180 degrees in radians
-                    child: const GameBoard(
-                      isWhitePlayer: false,
-                    ),
-                  ),
+                : widget.room.blackPlayerUid ==
+                        FirebaseAuth.instance.currentUser!.uid
+                    ? Transform.rotate(
+                        angle: pi, // 180 degrees in radians
+                        child: const GameBoard(
+                          isWhitePlayer: false,
+                        ),
+                      )
+                    : const GameBoard(
+                        isWhitePlayer: true,
+                      ),
             const BottomWidgetDetail(),
           ],
         ),
