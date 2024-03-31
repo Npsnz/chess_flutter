@@ -7,6 +7,7 @@ import 'package:chess_flutter/services/method/hash_board.dart';
 import 'package:chess_flutter/services/method/initializeBoard.dart';
 import 'package:chess_flutter/services/style/seperate_square_method.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 class GameBoard extends StatefulWidget {
@@ -69,6 +70,15 @@ class _GameBoardState extends State<GameBoard> {
     board = gameProvider.board;
     board = initializeBoard();
     room = widget.room;
+    FirebaseFirestore.instance
+        .collection("rooms")
+        .doc(room.roomId)
+        .snapshots()
+        .listen((event) {
+      room = Room.fromMap(event.data()!);
+      board = hashBoardFromStrings(room.board);
+      setState(() {});
+    });
   }
 
   // INITIALIZE BOARD
