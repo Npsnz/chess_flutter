@@ -1,21 +1,27 @@
 import 'package:chess_flutter/models/cal_candidate_moves.dart';
 import 'package:chess_flutter/models/chess_piece.dart';
+import 'package:chess_flutter/models/room.dart';
 import 'package:chess_flutter/models/square.dart';
 import 'package:chess_flutter/provider/game_provider.dart';
+import 'package:chess_flutter/services/method/hash_board.dart';
 import 'package:chess_flutter/services/method/initializeBoard.dart';
 import 'package:chess_flutter/services/style/seperate_square_method.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 class GameBoard extends StatefulWidget {
   final bool isWhitePlayer;
+  Room room;
 
-  const GameBoard({super.key, required this.isWhitePlayer});
+  GameBoard({super.key, required this.isWhitePlayer, required this.room});
 
   @override
   State<GameBoard> createState() => _GameBoardState();
 }
 
 class _GameBoardState extends State<GameBoard> {
+  late Room room;
+
   final GameProvider gameProvider = GameProvider();
   // 2D list presenting the chessboard,
   // with each position possibly containing a chess piece
@@ -62,13 +68,14 @@ class _GameBoardState extends State<GameBoard> {
     super.initState();
     board = gameProvider.board;
     board = initializeBoard();
+    room = widget.room;
   }
 
   // INITIALIZE BOARD
 
   // USER SELECTED A PIECE
   void pieceSelected(int row, int col) {
-    setState(() {
+    setState(() async {
       // No piece has been selected yet, this is the first selection
       if (selectedPiece == null && board[row][col] != null) {
         if (board[row][col]!.isWhite == isWhiteTurn) {
@@ -89,7 +96,7 @@ class _GameBoardState extends State<GameBoard> {
       // if there is a piece selected and user taps on a square that is a valid move, move there
       else if (selectedPiece != null &&
           validMoves.any((element) => element[0] == row && element[1] == col)) {
-        movePiece(row, col);
+        await movePiece(row, col);
       }
 
       // if a piece is selected , calculate it's valid moves
@@ -375,7 +382,7 @@ class _GameBoardState extends State<GameBoard> {
   }
 
   // MOVE PIECE
-  void movePiece(int newRow, int newCol) {
+  Future<void> movePiece(int newRow, int newCol) async {
     // if the new spot has an enemy piece
     if (board[newRow][newCol] != null) {
       // add the captured piece to the appropriate list
@@ -480,7 +487,9 @@ class _GameBoardState extends State<GameBoard> {
                 ],
               ));
     }
-
+    await FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
+      "board": hashBoardToString(board),
+    });
     changeTurn();
   }
 

@@ -86,19 +86,22 @@ class _GameScreenState extends State<GameScreen> {
                     ? TopWidgetDetail(uid: room.blackPlayerUid)
                     : TopWidgetDetail(uid: room.whitePlayerUid),
             room.whitePlayerUid == FirebaseAuth.instance.currentUser!.uid
-                ? const GameBoard(
+                ? GameBoard(
                     isWhitePlayer: true,
+                    room: room,
                   )
                 : room.blackPlayerUid ==
                         FirebaseAuth.instance.currentUser!.uid
                     ? Transform.rotate(
                         angle: pi, // 180 degrees in radians
-                        child: const GameBoard(
+                        child: GameBoard(
                           isWhitePlayer: false,
+                          room: room,
                         ),
                       )
-                    : const GameBoard(
+                    : GameBoard(
                         isWhitePlayer: true,
+                        room: room,
                       ),
             const BottomWidgetDetail(),
           ],
