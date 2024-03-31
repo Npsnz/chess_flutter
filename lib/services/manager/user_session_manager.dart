@@ -138,8 +138,8 @@ class UserSessionManager {
     //delete friend request
     await FirebaseFirestore.instance
         .collection("users")
-        .doc(FirebaseAuth.instance.currentUser?.uid)
-        .update({"friendRequestsSent": FieldValue.arrayRemove([uid])});
+        .doc(uid)
+        .update({"friendRequestsSent": FieldValue.arrayRemove([FirebaseAuth.instance.currentUser?.uid])});
     //delete message
     await deleteMessage(uid);
   }
