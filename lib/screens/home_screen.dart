@@ -478,6 +478,14 @@ class _FriendPageState extends State<FriendPage> {
                 ),
               ),
             ),
+            if (type == "friend")
+              IconButton(
+                  onPressed: () async {
+                    if (type == "friend") {
+                      await UserSessionManager.removeFriend(uid);
+                    }
+                  },
+                  icon: const Icon(Icons.delete))
           ],
         )
       ],
@@ -612,10 +620,9 @@ class _MessagesPageState extends State<MessagesPage> {
                       ? [
                           TextButton(
                             onPressed: () {
-                              UserSessionManager.acceptFriend(message["fromUid"]);
-                              setState(() {
-                                
-                              });
+                              UserSessionManager.acceptFriend(
+                                  message["fromUid"]);
+                              setState(() {});
                             },
                             style: ButtonStyle(
                                 minimumSize: const MaterialStatePropertyAll(

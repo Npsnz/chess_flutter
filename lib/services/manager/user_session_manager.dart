@@ -124,10 +124,9 @@ class UserSessionManager {
     _user!.friends.add(uid);
     await updateUserData();
     //update friend list of the other user
-    await FirebaseFirestore.instance
-        .collection("users")
-        .doc(uid)
-        .update({"friends": FieldValue.arrayUnion([FirebaseAuth.instance.currentUser?.uid])});
+    await FirebaseFirestore.instance.collection("users").doc(uid).update({
+      "friends": FieldValue.arrayUnion([FirebaseAuth.instance.currentUser?.uid])
+    });
     //delete message
     await deleteMessage(uid);
   }
@@ -143,6 +142,19 @@ class UserSessionManager {
       value.docs.forEach((element) {
         element.reference.delete();
       });
+    });
+  }
+
+  // remove friends method
+  static Future<void> removeFriend(String uid) async {
+    // remove friend from user's friend list
+    _user!.friends.remove(uid);
+    await updateUserData();
+
+    // remove user from friend's friend list
+    await FirebaseFirestore.instance.collection("users").doc(uid).update({
+      "friends":
+          FieldValue.arrayRemove([FirebaseAuth.instance.currentUser?.uid])
     });
   }
 
