@@ -10,7 +10,7 @@ class Room {
   String _status;
   final String _roomName;
   final String _roomId;
-  List<String?> _board;
+  List<dynamic> _board;
 
   Room({
     String whitePlayerUid = "",
@@ -19,7 +19,7 @@ class Room {
     String status = "waiting",
     required String roomName,
     required String roomId,
-    required List<String?> board,
+    required List<dynamic> board,
   })  : _whitePlayerUid = whitePlayerUid,
         _blackPlayerUid = blackPlayerUid,
         _turn = turn,

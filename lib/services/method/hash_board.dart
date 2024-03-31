@@ -1,7 +1,7 @@
 import 'package:chess_flutter/models/chess_piece.dart';
 
-List<String?> hashBoardToString(List<List<ChessPiece?>> board) {
-  List<String?> newBoard = List.generate(64, (index) => null);
+List<dynamic> hashBoardToString(List<List<ChessPiece?>> board) {
+  List<dynamic> newBoard = List.generate(64, (index) => null);
 
   for (int i = 0; i < 8; i++) {
     for (int j = 0; j < 8; j++) {
@@ -15,7 +15,7 @@ List<String?> hashBoardToString(List<List<ChessPiece?>> board) {
   return newBoard;
 }
 
-List<List<ChessPiece?>> hashBoardFromStrings(List<String?> board) {
+List<List<ChessPiece?>> hashBoardFromStrings(List<dynamic> board) {
   List<List<ChessPiece?>> newBoard =
       List.generate(8, (index) => List.generate(8, (index) => null));
   for (int i = 0; i < 64; i++) {
