@@ -65,7 +65,8 @@ class UserSessionManager {
             totalGamesLose: 0,
             elo: 400,
             totalGamesDraw: 0,
-            friends: <String>[],
+            friends: <dynamic>[],
+            friendRequestsSent: <dynamic>[],
             profileImagesUrl:
                 "https://firebasestorage.googleapis.com/v0/b/chess-flutter-b0941.appspot.com/o/images%2Fprofile-images%2Fdefault-profile-image.jpg?alt=media&token=7414b7e3-baf4-4bb1-810c-29b83afcf248");
         var db = FirebaseFirestore.instance;
@@ -139,9 +140,9 @@ class UserSessionManager {
         .where("fromUid", isEqualTo: fromUid)
         .get()
         .then((value) {
-      value.docs.forEach((element) {
+      for (var element in value.docs) {
         element.reference.delete();
-      });
+      }
     });
   }
 

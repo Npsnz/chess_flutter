@@ -6,6 +6,7 @@ class User {
   int _elo;
   int _totalGamesDraw;
   List<dynamic> _friends;
+  List<dynamic> _friendRequestsSent;
   String _profileImagesUrl;
 
   User(
@@ -16,6 +17,7 @@ class User {
       required int elo,
       required int totalGamesDraw,
       required List<dynamic> friends,
+      required List<dynamic> friendRequestsSent,
       required String profileImagesUrl})
       : _username = username,
         _totalGamesPlayed = totalGamesPlayed,
@@ -24,6 +26,7 @@ class User {
         _elo = elo,
         _totalGamesDraw = totalGamesDraw,
         _friends = friends,
+        _friendRequestsSent = friendRequestsSent,
         _profileImagesUrl = profileImagesUrl;
   factory User.fromMap(Map<String, dynamic> map) {
     return User(
@@ -34,6 +37,7 @@ class User {
         elo: map["elo"],
         totalGamesDraw: map["totalGamesDraw"],
         friends: map["friends"],
+        friendRequestsSent: map["friendRequestsSent"],
         profileImagesUrl: map["profileImagesUrl"]);
   }
   Map<String, dynamic> toMap() {
@@ -45,6 +49,7 @@ class User {
       "elo": _elo,
       "totalGamesDraw": _totalGamesDraw,
       "friends": _friends,
+      "friendRequestsSent": _friendRequestsSent,
       "profileImagesUrl": _profileImagesUrl
     };
   }
@@ -76,4 +81,5 @@ class User {
   get totalGamesDraw => _totalGamesDraw;
   get friends => _friends;
   get profileImagesUrl => _profileImagesUrl;
+  get friendRequestsSent => _friendRequestsSent;
 }
