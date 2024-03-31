@@ -1,9 +1,9 @@
+import 'package:chess_flutter/services/manager/user_session_manager.dart';
+import 'package:chess_flutter/services/widgets/custom_profile_image.dart';
 import 'package:flutter/material.dart';
 
 class BottomWidgetDetail extends StatefulWidget {
-  final bool isWhitePlayer;
-
-  const BottomWidgetDetail({super.key, required this.isWhitePlayer});
+  const BottomWidgetDetail({super.key});
 
   @override
   State<BottomWidgetDetail> createState() => _BottomWidgetDetailState();
@@ -25,14 +25,14 @@ class _BottomWidgetDetailState extends State<BottomWidgetDetail> {
                 child: Row(
                   children: [
                     Text(
-                      'Martin (1800)',
+                       "${UserSessionManager.user!.username} (${UserSessionManager.user!.elo})",
                       style:
-                          TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                          const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
               ),
-              Row(
+              const Row(
                 children: [
                   Text("")
                   // LostPiecesWidget(),
@@ -48,12 +48,9 @@ class _BottomWidgetDetailState extends State<BottomWidgetDetail> {
             width: 73,
             decoration:
                 BoxDecoration(borderRadius: BorderRadius.circular(11.0)),
-            child: ClipRRect(
-                borderRadius: BorderRadius.circular(11.0),
-                child: Image.asset(
-                  'assets/images/profile.jpg',
-                  fit: BoxFit.cover,
-                )),
+            child: CustomProfileImage(image: Image.network(
+              UserSessionManager.user!.profileImagesUrl,
+            ),),
           ),
         ),
       ],

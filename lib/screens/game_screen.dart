@@ -1,15 +1,18 @@
 import 'package:chess_flutter/models/game_board.dart';
+import 'package:chess_flutter/models/room.dart';
 import 'package:chess_flutter/services/style/color.dart';
 import 'package:chess_flutter/services/widgets/bottom_widget_detail.dart';
 import 'package:chess_flutter/services/widgets/top_widget_detail.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'dart:math';
 
 class GameScreen extends StatefulWidget {
-  final bool isWhitePlayer;
+  final Room room;
 
-  const GameScreen({super.key, required this.isWhitePlayer});
+  const GameScreen({super.key, required this.room});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -26,9 +29,9 @@ class _GameScreenState extends State<GameScreen> {
         centerTitle: true,
         leading: IconButton(
           onPressed: () {},
-          icon: Icon(Icons.menu),
+          icon: const Icon(Icons.menu),
         ),
-        title: Text(
+        title: const Text(
           'Room 404',
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
@@ -37,18 +40,18 @@ class _GameScreenState extends State<GameScreen> {
             children: [
               IconButton(
                 onPressed: () {},
-                icon: Icon(
+                icon: const Icon(
                   Icons.remove_red_eye_outlined,
                   size: 35,
                 ),
               ),
             ],
           ),
-          Text(
+          const Text(
             '3',
             style: TextStyle(fontSize: 24),
           ),
-          SizedBox(
+          const SizedBox(
             width: 10,
           ),
         ],
@@ -58,20 +61,18 @@ class _GameScreenState extends State<GameScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            TopWidgetDetail(),
-            widget.isWhitePlayer
-                ? GameBoard(
+            const TopWidgetDetail(),
+            widget.room.whitePlayerUid == FirebaseAuth.instance.currentUser!.uid
+                ? const GameBoard(
                     isWhitePlayer: true,
                   )
                 : Transform.rotate(
                     angle: pi, // 180 degrees in radians
-                    child: GameBoard(
+                    child: const GameBoard(
                       isWhitePlayer: false,
                     ),
                   ),
-            BottomWidgetDetail(
-              isWhitePlayer: widget.isWhitePlayer,
-            ),
+            const BottomWidgetDetail(),
           ],
         ),
       ),

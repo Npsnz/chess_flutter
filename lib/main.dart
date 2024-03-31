@@ -39,7 +39,7 @@ class MyApp extends StatelessWidget {
           scaffoldBackgroundColor: appBgColor,
           bottomNavigationBarTheme: const BottomNavigationBarThemeData(
               backgroundColor: navigationBarBgColor)),
-      home: const CreateRoomScreen(),
+      home: const LoginScreen(),
       routes: {
         CreateRoomScreen.routeName: (context) => const CreateRoomScreen(),
         HomeScreen.routeName: (context) => const HomeScreen(),

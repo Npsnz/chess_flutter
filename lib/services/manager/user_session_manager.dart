@@ -1,4 +1,5 @@
 import 'package:chess_flutter/models/message.dart';
+import 'package:chess_flutter/models/room.dart';
 import 'package:chess_flutter/models/user.dart';
 import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -126,7 +127,10 @@ class UserSessionManager {
   static Future<void> acceptFriend(String uid) async {
     //TODO: implement acceptFriend
     //add friend to user's friend list
-    FirebaseFirestore.instance.collection("users").doc(FirebaseAuth.instance.currentUser?.uid).update({
+    FirebaseFirestore.instance
+        .collection("users")
+        .doc(FirebaseAuth.instance.currentUser?.uid)
+        .update({
       "friends": FieldValue.arrayUnion([uid])
     });
     await fetchUserData();
@@ -160,7 +164,10 @@ class UserSessionManager {
   // remove friends method
   static Future<void> removeFriend(String uid) async {
     // remove friend from user's friend list
-    FirebaseFirestore.instance.collection("users").doc(FirebaseAuth.instance.currentUser?.uid).update({
+    FirebaseFirestore.instance
+        .collection("users")
+        .doc(FirebaseAuth.instance.currentUser?.uid)
+        .update({
       "friends": FieldValue.arrayRemove([uid])
     });
     await fetchUserData();
@@ -170,6 +177,23 @@ class UserSessionManager {
       "friends":
           FieldValue.arrayRemove([FirebaseAuth.instance.currentUser?.uid])
     });
+  }
+
+  static Future<Room> createRoom(bool isWhitePlayer) async {
+    Room room;
+    String roomName = "Room's ${_user!.username}";
+    String userUid = FirebaseAuth.instance.currentUser!.uid;
+    print(roomName);
+    if (isWhitePlayer) {
+      room = Room(roomName: roomName, whitePlayerUid: userUid, turn: userUid);
+    } else {
+      room = Room(roomName: roomName, blackPlayerUid: userUid);
+    }
+    await FirebaseFirestore.instance
+        .collection("rooms")
+        .doc()
+        .set(room.toMap());
+    return room;
   }
 
   static get user => _user;

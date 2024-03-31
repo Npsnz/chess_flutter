@@ -1,6 +1,8 @@
 import 'dart:math';
 
+import 'package:chess_flutter/models/room.dart';
 import 'package:chess_flutter/screens/game_screen.dart';
+import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/style/color.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:flutter/material.dart';
@@ -41,18 +43,22 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
             width: 382,
             height: 55,
             child: CustomButton(
-              onTap: () {
+              onTap: () async {
                 playAs = highLightButton.selectedIndex;
-                if (playAs != null) {
+                if (playAs != null && playAs != -1) {
+                  bool isWhitePlayer = playAs == 1
+                      ? Random().nextBool()
+                      : playAs == 0
+                          ? true
+                          : false;
+                  Room room = 
+                      await UserSessionManager.createRoom(isWhitePlayer);
+                  print(room.roomName);
                   Navigator.push(
                       context,
                       MaterialPageRoute(
                           builder: (context) => GameScreen(
-                                isWhitePlayer: playAs == 1
-                                    ? Random().nextBool()
-                                    : playAs == 0
-                                        ? true
-                                        : false,
+                                room: room,
                               )));
                 }
               },

@@ -30,8 +30,8 @@ class _TopWidgetDetailState extends State<TopWidgetDetail> {
                 )),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(2, 0, 0, 0),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(2, 0, 0, 0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,

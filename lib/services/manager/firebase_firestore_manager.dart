@@ -1,6 +1,9 @@
 import 'package:chess_flutter/models/message.dart';
+import 'package:chess_flutter/models/room.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 class FirebaseFirestoreManager {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -29,7 +32,9 @@ class FirebaseFirestoreManager {
 
   Future<void> notifyUser(String uid) async {
     await _firestore.collection("users").doc(uid).update({
-      "alreadyReadAllMessage" : false,
+      "alreadyReadAllMessage": false,
     });
   }
+
+
 }
