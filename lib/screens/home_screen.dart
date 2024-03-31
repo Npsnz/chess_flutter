@@ -102,6 +102,21 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  List<Map<String, dynamic>> roomList = [];
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    final docRef = FirebaseFirestore.instance.collection("rooms");
+    docRef.snapshots().listen((snapshot) {
+      roomList = [];
+      for (var room in snapshot.docs) {
+        roomList.add(room.data());
+      }
+      setState(() {});
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -123,13 +138,22 @@ class _HomePageState extends State<HomePage> {
             height: 20,
           ),
           const Text(
-            "Remaining Game",
+            "Remaining Games",
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(
             height: 20,
           ),
-          remainingGameItemListColumn(),
+          FutureBuilder(
+            future: FirebaseFirestoreManager().fetchRoomData(roomList),
+            builder: (BuildContext context, AsyncSnapshot<dynamic> snapshot) {
+              if (snapshot.connectionState == ConnectionState.done) {
+                return remainingGameItemListColumn();
+              } else {
+                return const CircularProgressIndicator();
+              }
+            },
+          ),
           const SizedBox(
             height: 25,
           ),
@@ -146,90 +170,89 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget remainingGameItemListColumn() {
+    print(roomList.length);
     return Expanded(
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          remainingGameItem(),
-          const Divider(),
-          remainingGameItem(),
-          const Divider(),
-          remainingGameItem(),
-          const Divider(),
-          remainingGameItem(),
-          const Divider(),
-        ],
-      ),
+      child: ListView.builder(
+          padding: EdgeInsets.zero,
+          itemBuilder: (context, index) {
+            return remainingGameItem(roomList[index]);
+          },
+          itemCount: roomList.length),
     );
   }
 
-  Widget remainingGameItem() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
+  Widget remainingGameItem(Map<String, dynamic> room) {
+    return Column(
       children: [
-        Image.asset(
-          "assets/images/w_default_chessboard.png",
-          scale: 3.75,
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            const Text(
-              "Room 404",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            Image.asset(
+              "assets/images/w_default_chessboard.png",
+              scale: 3.75,
             ),
-            const SizedBox(
-              height: 10,
-            ),
-            const Text("Martin (1800) vs Jessica (1600)"),
-            const Text("Classic | 10 minutes"),
-            const Text("3 Spectators"),
-            const SizedBox(
-              height: 10,
-            ),
-            Row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextButton(
-                  onPressed: () {},
-                  style: const ButtonStyle(
-                      backgroundColor:
-                          MaterialStatePropertyAll(Color(0xffD6D9E7)),
-                      minimumSize: MaterialStatePropertyAll(Size(0, 0))),
-                  child: const Padding(
-                    padding: EdgeInsets.fromLTRB(10, 2, 10, 2),
-                    child: Text(
-                      "Join",
-                      style: TextStyle(
-                          color: Colors.black,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 17),
-                    ),
-                  ),
+                Text(
+                  room["roomName"],
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(
-                  width: 10,
+                  height: 10,
                 ),
-                TextButton(
-                  onPressed: () {},
-                  style: const ButtonStyle(
-                      backgroundColor:
-                          MaterialStatePropertyAll(Color(0xffD6D9E7)),
-                      minimumSize: MaterialStatePropertyAll(Size(0, 0))),
-                  child: const Padding(
-                    padding: EdgeInsets.fromLTRB(5, 2, 5, 2),
-                    child: Text(
-                      "Watch",
-                      style: TextStyle(
-                          color: Colors.black,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 17),
+                const Text("Martin (1800) vs Jessica (1600)"),
+                const Text("Classic"),
+                const SizedBox(
+                  height: 10,
+                ),
+                Row(
+                  children: [
+                    TextButton(
+                      onPressed: () {},
+                      style: const ButtonStyle(
+                          backgroundColor:
+                              MaterialStatePropertyAll(Color(0xffD6D9E7)),
+                          minimumSize: MaterialStatePropertyAll(Size(0, 0))),
+                      child: const Padding(
+                        padding: EdgeInsets.fromLTRB(10, 2, 10, 2),
+                        child: Text(
+                          "Join",
+                          style: TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 17),
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(
+                      width: 10,
+                    ),
+                    TextButton(
+                      onPressed: () {},
+                      style: const ButtonStyle(
+                          backgroundColor:
+                              MaterialStatePropertyAll(Color(0xffD6D9E7)),
+                          minimumSize: MaterialStatePropertyAll(Size(0, 0))),
+                      child: const Padding(
+                        padding: EdgeInsets.fromLTRB(5, 2, 5, 2),
+                        child: Text(
+                          "Watch",
+                          style: TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 17),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
-            ),
+            )
           ],
-        )
+        ),
+        const Divider()
       ],
     );
   }
