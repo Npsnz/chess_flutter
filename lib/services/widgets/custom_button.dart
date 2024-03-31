@@ -50,13 +50,14 @@ class CustomButton extends StatelessWidget {
 }
 
 class HighLightButton extends StatefulWidget {
+  int? _selectedIndex = -1;
+  int? get selectedIndex => _selectedIndex;
+
   @override
   _HighLightButtonState createState() => _HighLightButtonState();
 }
 
 class _HighLightButtonState extends State<HighLightButton> {
-  int? selectedIndex = -1;
-
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -69,14 +70,14 @@ class _HighLightButtonState extends State<HighLightButton> {
             child: GestureDetector(
               onTap: () {
                 setState(() {
-                  selectedIndex = index;
+                  widget._selectedIndex = index;
                 });
               },
               child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8.0),
                     border: Border.all(
-                      color: selectedIndex == index
+                      color: widget._selectedIndex == index
                           ? Colors.green
                           : Colors.transparent,
                       width: 4.0,

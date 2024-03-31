@@ -14,6 +14,7 @@ class CreateRoomScreen extends StatefulWidget {
 }
 
 class _CreateRoomScreenState extends State<CreateRoomScreen> {
+  HighLightButton highLightButton = HighLightButton();
   int? playAs;
   @override
   Widget build(BuildContext context) {
@@ -41,13 +42,17 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
             height: 55,
             child: CustomButton(
               onTap: () {
-                playAs = 1;
+                playAs = highLightButton.selectedIndex;
                 if (playAs != null) {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
                           builder: (context) => GameScreen(
-                                isWhitePlayer: playAs == 1 ? Random().nextBool() : playAs == 2 ? true : false,
+                                isWhitePlayer: playAs == 1
+                                    ? Random().nextBool()
+                                    : playAs == 0
+                                        ? true
+                                        : false,
                               )));
                 }
               },
@@ -155,7 +160,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  HighLightButton(),
+                  highLightButton,
                 ],
               ),
             ),
