@@ -1,7 +1,10 @@
+import 'package:chess_flutter/models/chess_piece.dart';
 import 'package:chess_flutter/models/message.dart';
 import 'package:chess_flutter/models/room.dart';
 import 'package:chess_flutter/models/user.dart';
 import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
+import 'package:chess_flutter/services/method/hash_board.dart';
+import 'package:chess_flutter/services/method/initializeBoard.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide User;
 import 'package:firebase_core/firebase_core.dart';
@@ -183,11 +186,14 @@ class UserSessionManager {
     Room room;
     String roomName = "Room's ${_user!.username}";
     String userUid = FirebaseAuth.instance.currentUser!.uid;
+    List<List<ChessPiece?>> board = initializeBoard();
+    List<List<String?>> boardString = hashBoardToString(board);
+
     var docRef = FirebaseFirestore.instance.collection("rooms").doc();
     if (isWhitePlayer) {
-      room = Room(roomName: roomName, whitePlayerUid: userUid, turn: userUid, roomId: docRef.id);
+      room = Room(roomName: roomName, whitePlayerUid: userUid, turn: userUid, roomId: docRef.id, board: boardString);
     } else {
-      room = Room(roomName: roomName, blackPlayerUid: userUid, roomId: docRef.id);
+      room = Room(roomName: roomName, blackPlayerUid: userUid, roomId: docRef.id, board: boardString);
     }
     await docRef.set(room.toMap());
     return room;

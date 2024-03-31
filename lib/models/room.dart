@@ -1,3 +1,7 @@
+import 'package:chess_flutter/models/chess_piece.dart';
+import 'package:chess_flutter/models/game_board.dart';
+import 'package:chess_flutter/services/method/initializeBoard.dart';
+
 class Room {
   //game room
   String _whitePlayerUid;
@@ -6,6 +10,7 @@ class Room {
   String _status;
   final String _roomName;
   final String _roomId;
+  List<List<String?>> _board;
 
   Room({
     String whitePlayerUid = "",
@@ -14,12 +19,14 @@ class Room {
     String status = "waiting",
     required String roomName,
     required String roomId,
+    required List<List<String?>> board,
   })  : _whitePlayerUid = whitePlayerUid,
         _blackPlayerUid = blackPlayerUid,
         _turn = turn,
         _status = status,
         _roomName = roomName,
-        _roomId = roomId;
+        _roomId = roomId,
+        _board = board;  
   //toMap
   Map<String, dynamic> toMap() {
     return {
@@ -29,8 +36,10 @@ class Room {
       "status": _status,
       "roomName": _roomName,
       "roomId": _roomId,
+      "board": board,
     };
   }
+
   //fromMap
   factory Room.fromMap(Map<String, dynamic> data) {
     return Room(
@@ -40,6 +49,7 @@ class Room {
       status: data["status"],
       roomName: data["roomName"],
       roomId: data["roomId"],
+      board: data["board"],
     );
   }
 
@@ -49,4 +59,5 @@ class Room {
   get status => _status;
   get roomName => _roomName;
   get roomId => _roomId;
+  get board => _board;
 }
