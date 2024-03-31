@@ -126,7 +126,9 @@ class UserSessionManager {
   static Future<void> acceptFriend(String uid) async {
     //TODO: implement acceptFriend
     //add friend to user's friend list
-    _user!.friends.add(uid);
+    FirebaseFirestore.instance.collection("users").doc(FirebaseAuth.instance.currentUser?.uid).update({
+      "friends": FieldValue.arrayUnion([uid])
+    });
     await fetchUserData();
     //update friend list of the other user
     await FirebaseFirestore.instance.collection("users").doc(uid).update({
