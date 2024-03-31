@@ -5,6 +5,7 @@ class Room {
   String _turn;
   String _status;
   final String _roomName;
+  final String _roomId;
 
   Room({
     String whitePlayerUid = "",
@@ -12,11 +13,13 @@ class Room {
     String turn = "",
     String status = "waiting",
     required String roomName,
+    required String roomId,
   })  : _whitePlayerUid = whitePlayerUid,
         _blackPlayerUid = blackPlayerUid,
         _turn = turn,
         _status = status,
-        _roomName = roomName;
+        _roomName = roomName,
+        _roomId = roomId;
   //toMap
   Map<String, dynamic> toMap() {
     return {
@@ -25,7 +28,19 @@ class Room {
       "turn": _turn,
       "status": _status,
       "roomName": _roomName,
+      "roomId": _roomId,
     };
+  }
+  //fromMap
+  factory Room.fromMap(Map<String, dynamic> data) {
+    return Room(
+      whitePlayerUid: data["whitePlayerUid"],
+      blackPlayerUid: data["blackPlayerUid"],
+      turn: data["turn"],
+      status: data["status"],
+      roomName: data["roomName"],
+      roomId: data["roomId"],
+    );
   }
 
   get whitePlayerUid => _whitePlayerUid;
@@ -33,4 +48,5 @@ class Room {
   get turn => _turn;
   get status => _status;
   get roomName => _roomName;
+  get roomId => _roomId;
 }

@@ -183,17 +183,36 @@ class UserSessionManager {
     Room room;
     String roomName = "Room's ${_user!.username}";
     String userUid = FirebaseAuth.instance.currentUser!.uid;
-    print(roomName);
+    var docRef = FirebaseFirestore.instance.collection("rooms").doc();
     if (isWhitePlayer) {
-      room = Room(roomName: roomName, whitePlayerUid: userUid, turn: userUid);
+      room = Room(roomName: roomName, whitePlayerUid: userUid, turn: userUid, roomId: docRef.id);
     } else {
-      room = Room(roomName: roomName, blackPlayerUid: userUid);
+      room = Room(roomName: roomName, blackPlayerUid: userUid, roomId: docRef.id);
     }
-    await FirebaseFirestore.instance
-        .collection("rooms")
-        .doc()
-        .set(room.toMap());
+    await docRef.set(room.toMap());
     return room;
+  }
+
+  static Future<void> joinRoom(roomId) async{
+    var room = await FirebaseFirestore.instance.collection("rooms").doc(roomId).get();
+    if(room.exists){
+      var data = room.data();
+      if(data!["status"] != "waiting"){
+        throw Exception("Room is not available");
+      }
+      if(data["whitePlayerUid"] == ""){
+        await FirebaseFirestore.instance.collection("rooms").doc(roomId).update({
+          "whitePlayerUid": FirebaseAuth.instance.currentUser!.uid,
+          "turn": FirebaseAuth.instance.currentUser!.uid,
+          "status": "playing"
+        });
+      }else if(data["blackPlayerUid"] == ""){
+        await FirebaseFirestore.instance.collection("rooms").doc(roomId).update({
+          "blackPlayerUid": FirebaseAuth.instance.currentUser!.uid,
+          "status": "playing"
+        });
+      }
+    }
   }
 
   static get user => _user;
