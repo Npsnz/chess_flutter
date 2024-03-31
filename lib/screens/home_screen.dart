@@ -217,6 +217,7 @@ class _HomePageState extends State<HomePage> {
                         try {
                           await UserSessionManager.joinRoom(room["roomId"]);
                           room = await FirebaseFirestoreManager().fetchRoomData(room);
+                          print(room);
                           if(mounted) {
                             Navigator.push(context, MaterialPageRoute(builder: (context) => GameScreen(room: Room.fromMap(room))));
                           }

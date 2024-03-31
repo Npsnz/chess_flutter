@@ -11,29 +11,36 @@ import 'package:flutter/widgets.dart';
 import 'dart:math';
 
 class GameScreen extends StatefulWidget {
-  final Room room;
+  Room room;
 
-  const GameScreen({super.key, required this.room});
+  GameScreen({super.key, required this.room});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
 class _GameScreenState extends State<GameScreen> {
+  late Room room;
   // int pointDifferent = calculatePoints();
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    FirebaseFirestore.instance.collection("rooms").doc(widget.room.roomId).snapshots().listen((event) {
-      setState(() {
-        
-      });
+    room = widget.room;
+    FirebaseFirestore.instance
+        .collection("rooms")
+        .doc(room.roomId)
+        .snapshots()
+        .listen((event) {
+      room = Room.fromMap(event.data()!);
+
+      setState(() {});
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    print(room.toMap());
     return Scaffold(
       appBar: AppBar(
         backgroundColor: bgColor,
@@ -42,9 +49,9 @@ class _GameScreenState extends State<GameScreen> {
           onPressed: () {},
           icon: const Icon(Icons.menu),
         ),
-        title: const Text(
-          'Room 404',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+        title: Text(
+          room.roomName,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
         actions: [
           Row(
@@ -72,12 +79,17 @@ class _GameScreenState extends State<GameScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const TopWidgetDetail(),
-            widget.room.whitePlayerUid == FirebaseAuth.instance.currentUser!.uid
+            (room.status == "waiting")
+                ? TopWidgetDetail(uid: "")
+                : (room.whitePlayerUid ==
+                        FirebaseAuth.instance.currentUser?.uid)
+                    ? TopWidgetDetail(uid: room.blackPlayerUid)
+                    : TopWidgetDetail(uid: room.whitePlayerUid),
+            room.whitePlayerUid == FirebaseAuth.instance.currentUser!.uid
                 ? const GameBoard(
                     isWhitePlayer: true,
                   )
-                : widget.room.blackPlayerUid ==
+                : room.blackPlayerUid ==
                         FirebaseAuth.instance.currentUser!.uid
                     ? Transform.rotate(
                         angle: pi, // 180 degrees in radians
