@@ -152,16 +152,10 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
             SizedBox(
               height: 62,
               width: 212,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Image.asset(
-                    "assets/images/play_as_w_icon.png",
-                  ),
-                  Image.asset(
-                    "assets/images/play_as_random_icon.png",
-                  ),
-                  Image.asset("assets/images/play_as_b_icon.png")
+                  HighLightButton(),
                 ],
               ),
             ),
