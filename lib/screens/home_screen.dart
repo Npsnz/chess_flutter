@@ -341,6 +341,7 @@ class _FriendPageState extends State<FriendPage> {
         searchedFriendUids.add(uid);
       } else {
         searchedSuggestionUids.add(uid);
+        searchedSuggestionUids.remove(FirebaseAuth.instance.currentUser?.uid);
       }
     }
   }
