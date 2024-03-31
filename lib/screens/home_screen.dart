@@ -105,17 +105,14 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  List<Map<String, dynamic>> roomList = [];
+  List<Room> roomList = [];
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     final docRef = FirebaseFirestore.instance.collection("rooms");
     docRef.snapshots().listen((snapshot) {
-      roomList = [];
-      for (var room in snapshot.docs) {
-        roomList.add(room.data());
-      }
+      FirebaseFirestoreManager().fetchRoomListData(roomList);
       setState(() {});
     });
   }
@@ -184,7 +181,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget remainingGameItem(Map<String, dynamic> room) {
+  Widget remainingGameItem(Room room) {
     return Column(
       children: [
         Row(
@@ -198,7 +195,7 @@ class _HomePageState extends State<HomePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  room["roomName"],
+                  room.roomName,
                   style: const TextStyle(
                       fontSize: 20, fontWeight: FontWeight.bold),
                 ),
@@ -215,13 +212,17 @@ class _HomePageState extends State<HomePage> {
                     TextButton(
                       onPressed: () async {
                         try {
-                          await UserSessionManager.joinRoom(room["roomId"]);
-                          room = await FirebaseFirestoreManager().fetchRoomData(room);
-                          if(mounted) {
-                            Navigator.push(context, MaterialPageRoute(builder: (context) => GameScreen(room: Room.fromMap(room))));
+                          await UserSessionManager.joinRoom(room.roomId);
+                          await FirebaseFirestoreManager().fetchRoomData(room);
+                          if (mounted) {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) =>
+                                        GameScreen(room: room)));
                           }
                         } catch (e) {
-                          if(mounted) {
+                          if (mounted) {
                             showSnackBar(context, "Room is not available.");
                           }
                         }

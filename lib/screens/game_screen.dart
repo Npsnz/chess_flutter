@@ -3,6 +3,7 @@ import 'package:chess_flutter/models/room.dart';
 import 'package:chess_flutter/services/style/color.dart';
 import 'package:chess_flutter/services/widgets/bottom_widget_detail.dart';
 import 'package:chess_flutter/services/widgets/top_widget_detail.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,16 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> {
   // int pointDifferent = calculatePoints();
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    FirebaseFirestore.instance.collection("rooms").doc(widget.room.roomId).snapshots().listen((event) {
+      setState(() {
+        
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
