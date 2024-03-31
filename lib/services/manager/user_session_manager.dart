@@ -214,6 +214,7 @@ class UserSessionManager {
       }
     }
   }
+  
 
   static get user => _user;
 }

@@ -36,12 +36,19 @@ class FirebaseFirestoreManager {
     });
   }
 
-  Future<void> fetchRoomData(List<Map<String, dynamic>> roomList) async {
+  Future<void> fetchRoomListData(List<Map<String, dynamic>> roomList) async {
     roomList = [];
     FirebaseFirestore.instance.collection("rooms").get().then((value) {
       for (var element in value.docs) {
         roomList.add(element.data());
       }
     });
+  }
+  Future<Map<String, dynamic>> fetchRoomData(Map<String, dynamic> roomMap) async{
+    Map<String,dynamic> roomData = {};
+    await FirebaseFirestore.instance.collection("rooms").doc(roomMap["roomId"]).get().then((value) {
+      roomData = value.data()!;
+    });
+    return roomData;
   }
 }

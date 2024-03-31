@@ -148,7 +148,7 @@ class _HomePageState extends State<HomePage> {
             height: 20,
           ),
           FutureBuilder(
-            future: FirebaseFirestoreManager().fetchRoomData(roomList),
+            future: FirebaseFirestoreManager().fetchRoomListData(roomList),
             builder: (BuildContext context, AsyncSnapshot<dynamic> snapshot) {
               if (snapshot.connectionState == ConnectionState.done) {
                 return remainingGameItemListColumn();
@@ -216,6 +216,7 @@ class _HomePageState extends State<HomePage> {
                       onPressed: () async {
                         try {
                           await UserSessionManager.joinRoom(room["roomId"]);
+                          room = await FirebaseFirestoreManager().fetchRoomData(room);
                           if(mounted) {
                             Navigator.push(context, MaterialPageRoute(builder: (context) => GameScreen(room: Room.fromMap(room))));
                           }

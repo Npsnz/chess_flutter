@@ -62,7 +62,7 @@ class _GameScreenState extends State<GameScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const TopWidgetDetail(),
-            widget.room.turn == FirebaseAuth.instance.currentUser!.uid
+            widget.room.whitePlayerUid == FirebaseAuth.instance.currentUser!.uid
                 ? const GameBoard(
                     isWhitePlayer: true,
                   )
