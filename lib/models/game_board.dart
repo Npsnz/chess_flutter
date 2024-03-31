@@ -75,7 +75,7 @@ class _GameBoardState extends State<GameBoard> {
 
   // USER SELECTED A PIECE
   void pieceSelected(int row, int col) {
-    setState(() async {
+    setState(() {
       // No piece has been selected yet, this is the first selection
       if (selectedPiece == null && board[row][col] != null) {
         if (board[row][col]!.isWhite == isWhiteTurn) {
@@ -96,7 +96,7 @@ class _GameBoardState extends State<GameBoard> {
       // if there is a piece selected and user taps on a square that is a valid move, move there
       else if (selectedPiece != null &&
           validMoves.any((element) => element[0] == row && element[1] == col)) {
-        await movePiece(row, col);
+        movePiece(row, col);
       }
 
       // if a piece is selected , calculate it's valid moves
@@ -382,7 +382,7 @@ class _GameBoardState extends State<GameBoard> {
   }
 
   // MOVE PIECE
-  Future<void> movePiece(int newRow, int newCol) async {
+  void movePiece(int newRow, int newCol) {
     // if the new spot has an enemy piece
     if (board[newRow][newCol] != null) {
       // add the captured piece to the appropriate list
@@ -487,7 +487,7 @@ class _GameBoardState extends State<GameBoard> {
                 ],
               ));
     }
-    await FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
+    FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
       "board": hashBoardToString(board),
     });
     changeTurn();
