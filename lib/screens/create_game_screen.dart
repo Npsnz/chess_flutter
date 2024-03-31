@@ -3,7 +3,7 @@ import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:flutter/material.dart';
 
 class CreateRoomScreen extends StatefulWidget {
-    static String routeName = "/create-game";
+  static String routeName = "/create-game";
   const CreateRoomScreen({super.key});
 
   @override
@@ -138,16 +138,10 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
             SizedBox(
               height: 62,
               width: 212,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Image.asset(
-                    "assets/images/play_as_w_icon.png",
-                  ),
-                  Image.asset(
-                    "assets/images/play_as_random_icon.png",
-                  ),
-                  Image.asset("assets/images/play_as_b_icon.png")
+                  HighLightButton(),
                 ],
               ),
             ),

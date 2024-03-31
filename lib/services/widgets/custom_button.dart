@@ -34,8 +34,9 @@ class CustomButton extends StatelessWidget {
               50,
             ),
             foregroundColor: const Color(0xFFFFFFFF),
-            backgroundColor:
-                enable ? const Color(0xFF111111) : Color.fromARGB(255, 255, 255, 255),
+            backgroundColor: enable
+                ? const Color(0xFF111111)
+                : Color.fromARGB(255, 255, 255, 255),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(radius),
             )),
@@ -43,6 +44,53 @@ class CustomButton extends StatelessWidget {
           text,
           style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
         ),
+      ),
+    );
+  }
+}
+
+class HighLightButton extends StatefulWidget {
+  @override
+  _HighLightButtonState createState() => _HighLightButtonState();
+}
+
+class _HighLightButtonState extends State<HighLightButton> {
+  int? selectedIndex = -1;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: 3,
+        itemBuilder: (context, index) {
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: GestureDetector(
+              onTap: () {
+                setState(() {
+                  selectedIndex = index;
+                });
+              },
+              child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8.0),
+                    border: Border.all(
+                      color: selectedIndex == index
+                          ? Colors.green
+                          : Colors.transparent,
+                      width: 4.0,
+                    ),
+                  ),
+                  child: switch (index) {
+                    0 => Image.asset("assets/images/play_as_w_icon.png"),
+                    1 => Image.asset("assets/images/play_as_random_icon.png"),
+                    2 => Image.asset("assets/images/play_as_b_icon.png"),
+                    int() => throw UnimplementedError(),
+                  }),
+            ),
+          );
+        },
       ),
     );
   }
