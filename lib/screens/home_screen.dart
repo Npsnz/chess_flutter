@@ -292,6 +292,8 @@ class FriendPage extends StatefulWidget {
 class _FriendPageState extends State<FriendPage> {
   late SearchUsernameBar searchUsernameBar;
   List<dynamic> friendUids = UserSessionManager.user.friends;
+  List<dynamic> requestedFriendUids =
+      UserSessionManager.user.friendRequestsSent;
   List<dynamic> searchedFriendUids = [];
   List<dynamic> searchedSuggestionUids = [];
   @override
@@ -303,9 +305,11 @@ class _FriendPageState extends State<FriendPage> {
         .collection("users")
         .doc(FirebaseAuth.instance.currentUser?.uid);
     docRef.snapshots().listen((snapshot) {
-      if (friendUids != snapshot.data()!["friends"]) {
+      if (friendUids != snapshot.data()!["friends"] ||
+          requestedFriendUids != snapshot.data()!["friendRequestsSent"]) {
         setState(() {
           friendUids = snapshot.data()!["friends"];
+          requestedFriendUids = snapshot.data()!["friendRequestsSent"];
         });
       }
     });
@@ -546,7 +550,7 @@ class _FriendPageState extends State<FriendPage> {
       );
     }
     print(UserSessionManager.user.friendRequestsSent);
-    if (UserSessionManager.user.friendRequestsSent.contains(uid)) {
+    if (requestedFriendUids.contains(uid)) {
       return TextButton(
         onPressed: null,
         style: ButtonStyle(
@@ -590,6 +594,20 @@ class MessagesPage extends StatefulWidget {
 class _MessagesPageState extends State<MessagesPage> {
   var messageList = [];
   var userInfoList = [];
+
+  @override
+  void initState() {
+    super.initState();
+    FirebaseFirestore.instance
+        .collection("messages")
+        .doc(FirebaseAuth.instance.currentUser?.uid)
+        .collection("messageList")
+        .snapshots()
+        .listen((event) {
+      fetchData();
+      setState(() {});
+    });
+  }
 
   Future<void> fetchData() async {
     messageList = [];
@@ -706,10 +724,9 @@ class _MessagesPageState extends State<MessagesPage> {
                   children: text == "Friend request sent"
                       ? [
                           TextButton(
-                            onPressed: () {
-                              UserSessionManager.acceptFriend(
+                            onPressed: () async {
+                              await UserSessionManager.acceptFriend(
                                   message["fromUid"]);
-                              setState(() {});
                             },
                             style: ButtonStyle(
                                 minimumSize: const MaterialStatePropertyAll(
@@ -734,7 +751,6 @@ class _MessagesPageState extends State<MessagesPage> {
                               onPressed: () async {
                                 await UserSessionManager.declineFriend(
                                     message["fromUid"]);
-                                setState(() {});
                               },
                               style: ButtonStyle(
                                   minimumSize: const MaterialStatePropertyAll(
@@ -759,7 +775,6 @@ class _MessagesPageState extends State<MessagesPage> {
                                 onPressed: () async {
                                   await UserSessionManager.acceptMatch(context,
                                       message["fromUid"], message["type"]);
-;                                 setState(() {});
                                 },
                                 style: ButtonStyle(
                                     minimumSize: const MaterialStatePropertyAll(
@@ -782,10 +797,9 @@ class _MessagesPageState extends State<MessagesPage> {
                                 width: 10,
                               ),
                               TextButton(
-                                  onPressed: () {
-                                    UserSessionManager.deleteMessage(
+                                  onPressed: () async {
+                                    await UserSessionManager.deleteMessage(
                                         message["fromUid"]);
-                                    setState(() {});
                                   },
                                   style: ButtonStyle(
                                       minimumSize:
