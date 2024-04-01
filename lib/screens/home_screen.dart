@@ -215,13 +215,18 @@ class _HomePageState extends State<HomePage> {
                       onPressed: () async {
                         try {
                           await UserSessionManager.joinRoom(room["roomId"]);
-                          room = await FirebaseFirestoreManager().fetchRoomData(room);
+                          room = await FirebaseFirestoreManager()
+                              .fetchRoomData(room);
                           print(room);
-                          if(mounted) {
-                            Navigator.push(context, MaterialPageRoute(builder: (context) => GameScreen(room: Room.fromMap(room))));
+                          if (mounted) {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) =>
+                                        GameScreen(room: Room.fromMap(room))));
                           }
                         } catch (e) {
-                          if(mounted) {
+                          if (mounted) {
                             showSnackBar(context, "Room is not available.");
                           }
                         }
@@ -870,6 +875,10 @@ class _SettingsPageState extends State<SettingsPage> {
                                   "$uniqueFileName.jpg",
                                   file.path);
                           await UserSessionManager.changeProfileImage(imageUrl);
+                          //close alertDialog
+                          if (mounted) {
+                            Navigator.pop(context);
+                          }
                           setState(() {});
                         } catch (e) {}
                       },

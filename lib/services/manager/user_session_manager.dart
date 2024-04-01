@@ -29,12 +29,18 @@ class UserSessionManager {
   }
 
   static Future<void> changeProfileImage(String url) async {
-    (user as User).setProfileImageUrl(url);
+    await FirebaseFirestore.instance
+        .collection("users")
+        .doc(FirebaseAuth.instance.currentUser?.uid)
+        .update({"profileImagesUrl": url});
     await fetchUserData();
   }
 
   static Future<void> changeUsername(String username) async {
-    (user as User).setUsername(username);
+    await FirebaseFirestore.instance
+        .collection("users")
+        .doc(FirebaseAuth.instance.currentUser?.uid)
+        .update({"username": username});
     await fetchUserData();
   }
 
