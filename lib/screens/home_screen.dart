@@ -309,7 +309,7 @@ class _FriendPageState extends State<FriendPage> {
           requestedFriendUids != snapshot.data()!["friendRequestsSent"]) {
         setState(() {
           friendUids = snapshot.data()!["friends"];
-          UserSessionManager.fetchUserData();
+          requestedFriendUids = snapshot.data()!["friendRequestsSent"];
         });
       }
     });
@@ -550,7 +550,7 @@ class _FriendPageState extends State<FriendPage> {
       );
     }
     print(UserSessionManager.user.friendRequestsSent);
-    if (UserSessionManager.user.friendRequestsSent.contains(uid)) {
+    if (requestedFriendUids.contains(uid)) {
       return TextButton(
         onPressed: null,
         style: ButtonStyle(
@@ -724,8 +724,8 @@ class _MessagesPageState extends State<MessagesPage> {
                   children: text == "Friend request sent"
                       ? [
                           TextButton(
-                            onPressed: () {
-                              UserSessionManager.acceptFriend(
+                            onPressed: () async {
+                              await UserSessionManager.acceptFriend(
                                   message["fromUid"]);
                             },
                             style: ButtonStyle(
@@ -775,7 +775,6 @@ class _MessagesPageState extends State<MessagesPage> {
                                 onPressed: () async {
                                   await UserSessionManager.acceptMatch(context,
                                       message["fromUid"], message["type"]);
-                                  
                                 },
                                 style: ButtonStyle(
                                     minimumSize: const MaterialStatePropertyAll(
@@ -798,8 +797,8 @@ class _MessagesPageState extends State<MessagesPage> {
                                 width: 10,
                               ),
                               TextButton(
-                                  onPressed: () {
-                                    UserSessionManager.deleteMessage(
+                                  onPressed: () async {
+                                    await UserSessionManager.deleteMessage(
                                         message["fromUid"]);
                                   },
                                   style: ButtonStyle(
