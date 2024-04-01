@@ -107,10 +107,13 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   List<Map<String, dynamic>> roomList = [];
+  List<Map<String, dynamic>> searchedRoomList = [];
+  late SearchRoomIdBar searchRoomIdBar;
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    searchRoomIdBar = SearchRoomIdBar();
     final docRef = FirebaseFirestore.instance.collection("rooms");
     docRef.snapshots().listen((snapshot) {
       roomList = [];
@@ -137,7 +140,7 @@ class _HomePageState extends State<HomePage> {
               height: 120,
             ),
           ),
-          const SearchRoomIdBar(),
+          searchRoomIdBar,
           const SizedBox(
             height: 20,
           ),
@@ -148,16 +151,36 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(
             height: 20,
           ),
-          FutureBuilder(
-            future: FirebaseFirestoreManager().fetchRoomListData(roomList),
-            builder: (BuildContext context, AsyncSnapshot<dynamic> snapshot) {
-              if (snapshot.connectionState == ConnectionState.done) {
-                return remainingGameItemListColumn();
-              } else {
+          ValueListenableBuilder<bool>(
+            valueListenable: searchRoomIdBar.isSearching,
+            builder: (context, isSearching, child) {
+              if (isSearching) {
                 return const CircularProgressIndicator();
               }
+              if (searchRoomIdBar.roomIdController.text.isEmpty) {
+                return FutureBuilder(
+                  future:
+                      FirebaseFirestoreManager().fetchRoomListData(roomList),
+                  builder:
+                      (BuildContext context, AsyncSnapshot<dynamic> snapshot) {
+                    if (snapshot.connectionState == ConnectionState.done) {
+                      return remainingGameItemListColumn(roomList);
+                    } else {
+                      return const CircularProgressIndicator();
+                    }
+                  },
+                );
+              }
+              searchedRoomList = searchRoomIdBar.searchedResultRoomId;
+              if (searchedRoomList.isNotEmpty) {
+                return remainingGameItemListColumn(
+                  searchedRoomList
+                );
+              }
+              return const Text("No results found.");
             },
-          ),
+          )
+          ,
           const SizedBox(
             height: 25,
           ),
@@ -176,7 +199,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget remainingGameItemListColumn() {
+  Widget remainingGameItemListColumn(List<Map<String, dynamic>> roomList) {
     return Expanded(
       child: ListView.builder(
           padding: EdgeInsets.zero,
@@ -221,7 +244,6 @@ class _HomePageState extends State<HomePage> {
                           await UserSessionManager.joinRoom(room["roomId"]);
                           room = await FirebaseFirestoreManager()
                               .fetchRoomData(room);
-                          print(room);
                           if (mounted) {
                             Navigator.push(
                                 context,
