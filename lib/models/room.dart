@@ -8,6 +8,8 @@ class Room {
   String _blackPlayerUid;
   String _turn;
   String _status;
+  List<dynamic> _gameCondition;
+  List<dynamic> _recentPosition;
   final String _roomName;
   final String _roomId;
   List<dynamic> _board;
@@ -17,6 +19,8 @@ class Room {
     String blackPlayerUid = "",
     String turn = "",
     String status = "waiting",
+    List<dynamic> gameCondition = const [false, false],
+    List<dynamic> recentPosition = const [-1, -1, -1, -1],
     required String roomName,
     required String roomId,
     required List<dynamic> board,
@@ -24,9 +28,11 @@ class Room {
         _blackPlayerUid = blackPlayerUid,
         _turn = turn,
         _status = status,
+        _gameCondition = gameCondition,
+        _recentPosition = recentPosition,
         _roomName = roomName,
         _roomId = roomId,
-        _board = board;  
+        _board = board;
   //toMap
   Map<String, dynamic> toMap() {
     return {
@@ -34,6 +40,8 @@ class Room {
       "blackPlayerUid": _blackPlayerUid,
       "turn": _turn,
       "status": _status,
+      "gameCondition": _gameCondition,
+      "recentPosition": _recentPosition,
       "roomName": _roomName,
       "roomId": _roomId,
       "board": board,
@@ -47,6 +55,8 @@ class Room {
       blackPlayerUid: data["blackPlayerUid"],
       turn: data["turn"],
       status: data["status"],
+      gameCondition: data["gameCondition"],
+      recentPosition: data["recentPosition"],
       roomName: data["roomName"],
       roomId: data["roomId"],
       board: data["board"],
@@ -57,6 +67,8 @@ class Room {
   get blackPlayerUid => _blackPlayerUid;
   get turn => _turn;
   get status => _status;
+  get gameCondition => _gameCondition;
+  get recentPosition => _recentPosition;
   get roomName => _roomName;
   get roomId => _roomId;
   get board => _board;

@@ -65,6 +65,8 @@ class _GameBoardState extends State<GameBoard> {
   Pawn? lastDoubleMovedPawn;
   Pawn? newLastDoubleMovedPawn;
 
+  int score = 0;
+
   @override
   void initState() {
     super.initState();
@@ -79,8 +81,29 @@ class _GameBoardState extends State<GameBoard> {
         .listen((event) {
       room = Room.fromMap(event.data()!);
       board = hashBoardFromStrings(room.board);
+      score = 0;
+      for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+          if (board[i][j] != null) {
+            if (board[i][j]!.type == ChessPieceType.king) {
+              if (board[i][j]!.isWhite) {
+                whiteKingPosition = [i, j];
+              } else {
+                blackKingPosition = [i, j];
+              }
+            } else {
+              if (board[i][j]!.isWhite) {
+                score += board[i][j]!.point;
+              } else {
+                score -= board[i][j]!.point;
+              }
+            }
+          }
+        }
+      }
+
       setState(() {
-         isWhiteTurn = room.turn == room.whitePlayerUid;
+        isWhiteTurn = room.turn == room.whitePlayerUid;
       });
     });
   }
@@ -504,6 +527,22 @@ class _GameBoardState extends State<GameBoard> {
     FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
       "board": hashBoardToString(board),
     });
+    FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
+      "recentPosition": [
+        recentStartPosition[0],
+        recentStartPosition[1],
+        recentEndPosition[0],
+        recentEndPosition[1]
+      ],
+    });
+    FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
+      "ending": [
+        recentStartPosition[0],
+        recentStartPosition[1],
+        recentEndPosition[0],
+        recentEndPosition[1]
+      ],
+    });
     changeTurn();
   }
 
@@ -520,7 +559,7 @@ class _GameBoardState extends State<GameBoard> {
     newLastDoubleMovedPawn = null;
 
     // Change turns
-    if(room.turn == room.whitePlayerUid){
+    if (room.turn == room.whitePlayerUid) {
       room.turn = room.blackPlayerUid;
       FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
         "turn": room.blackPlayerUid,
@@ -773,6 +812,9 @@ class _GameBoardState extends State<GameBoard> {
 
   @override
   Widget build(BuildContext context) {
+    print('whiteKingPosition $whiteKingPosition');
+    print('blackKingPosition $blackKingPosition');
+    print('----------');
     return Container(
       height: 400,
       width: 400,
@@ -835,7 +877,11 @@ class _GameBoardState extends State<GameBoard> {
               isKingInCheck: isKingCheckSquare,
               haveCapturePiece: haveCapturePiece,
               rotateImage: !widget.isWhitePlayer,
-              onTap: () => (room.status == "playing") ? (room.turn == FirebaseAuth.instance.currentUser!.uid ? pieceSelected(row, col) : null) : null,
+              onTap: () => (room.status == "playing")
+                  ? (room.turn == FirebaseAuth.instance.currentUser!.uid
+                      ? pieceSelected(row, col)
+                      : null)
+                  : null,
             );
           },
         ),
