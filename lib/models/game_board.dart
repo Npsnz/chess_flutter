@@ -7,6 +7,7 @@ import 'package:chess_flutter/services/method/hash_board.dart';
 import 'package:chess_flutter/services/method/initializeBoard.dart';
 import 'package:chess_flutter/services/style/seperate_square_method.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
@@ -51,7 +52,7 @@ class _GameBoardState extends State<GameBoard> {
   List<ChessPiece> blackPiecesTaken = [];
 
   // A booleon to indicate whose turn it is
-  bool isWhiteTurn = true;
+  late bool isWhiteTurn;
 
   // initial position of kings (keep track of this to make it easier later to see if king is in check)
   List<int> whiteKingPosition = [7, 4];
@@ -70,6 +71,7 @@ class _GameBoardState extends State<GameBoard> {
     board = gameProvider.board;
     board = initializeBoard();
     room = widget.room;
+    isWhiteTurn = room.turn == room.whitePlayerUid;
     FirebaseFirestore.instance
         .collection("rooms")
         .doc(room.roomId)
@@ -516,7 +518,17 @@ class _GameBoardState extends State<GameBoard> {
     newLastDoubleMovedPawn = null;
 
     // Change turns
-    isWhiteTurn = !isWhiteTurn;
+    if(room.turn == room.whitePlayerUid){
+      room.turn = room.blackPlayerUid;
+      FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
+        "turn": room.blackPlayerUid,
+      });
+    } else {
+      room.turn = room.whitePlayerUid;
+      FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
+        "turn": room.whitePlayerUid,
+      });
+    }
   }
 
   // IS KING IN CHECK?
@@ -820,7 +832,7 @@ class _GameBoardState extends State<GameBoard> {
               isKingInCheck: isKingCheckSquare,
               haveCapturePiece: haveCapturePiece,
               rotateImage: !widget.isWhitePlayer,
-              onTap: () => pieceSelected(row, col),
+              onTap: () => (room.status == "playing") ? (room.turn == FirebaseAuth.instance.currentUser!.uid ? pieceSelected(row, col) : null) : null,
             );
           },
         ),

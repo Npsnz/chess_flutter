@@ -60,4 +60,5 @@ class Room {
   get roomName => _roomName;
   get roomId => _roomId;
   get board => _board;
+  set turn(dynamic turn) => _turn = turn;
 }
