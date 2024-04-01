@@ -6,6 +6,8 @@ class Room {
   //game room
   String _whitePlayerUid;
   String _blackPlayerUid;
+  String _whitePlayerUsername;
+  String _blackPlayerUsername;
   String _turn;
   String _status;
   List<dynamic> _gameCondition;
@@ -19,6 +21,8 @@ class Room {
     String blackPlayerUid = "",
     String turn = "",
     String status = "waiting",
+    String whitePlayerUsername = "",
+    String blackPlayerUsername = "",
     List<dynamic> gameCondition = const [false, false],
     List<dynamic> recentPosition = const [-1, -1, -1, -1],
     required String roomName,
@@ -26,6 +30,8 @@ class Room {
     required List<dynamic> board,
   })  : _whitePlayerUid = whitePlayerUid,
         _blackPlayerUid = blackPlayerUid,
+        _whitePlayerUsername = whitePlayerUsername,
+        _blackPlayerUsername = blackPlayerUsername,
         _turn = turn,
         _status = status,
         _gameCondition = gameCondition,
@@ -38,6 +44,8 @@ class Room {
     return {
       "whitePlayerUid": _whitePlayerUid,
       "blackPlayerUid": _blackPlayerUid,
+      "whitePlayerUsername": _whitePlayerUsername,
+      "blackPlayerUsername": _blackPlayerUsername,
       "turn": _turn,
       "status": _status,
       "gameCondition": _gameCondition,
@@ -65,6 +73,8 @@ class Room {
 
   get whitePlayerUid => _whitePlayerUid;
   get blackPlayerUid => _blackPlayerUid;
+  get whitePlayerUsername => _whitePlayerUsername;
+  get blackPlayerUsername => _blackPlayerUsername;
   get turn => _turn;
   get status => _status;
   get gameCondition => _gameCondition;

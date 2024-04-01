@@ -4,6 +4,7 @@ import 'package:chess_flutter/models/room.dart';
 import 'package:chess_flutter/models/user.dart';
 import 'package:chess_flutter/screens/game_screen.dart';
 import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
+import 'package:chess_flutter/services/method/generate_code.dart';
 import 'package:chess_flutter/services/method/hash_board.dart';
 import 'package:chess_flutter/services/method/initializeBoard.dart';
 import 'package:chess_flutter/services/method/show_snack_bar.dart';
@@ -203,7 +204,7 @@ class UserSessionManager {
 
   static Future<Room> createRoom(bool isWhitePlayer) async {
     Room room;
-    String roomName = "Room's ${_user!.username}";
+    String roomName = "Room's ${generateSixDigitNumber()}";
     String userUid = FirebaseAuth.instance.currentUser!.uid;
     List<List<ChessPiece?>> board = initializeBoard();
     List<dynamic> boardString = hashBoardToString(board);
@@ -213,6 +214,7 @@ class UserSessionManager {
       room = Room(
           roomName: roomName,
           whitePlayerUid: userUid,
+          whitePlayerUsername: _user!.username,
           turn: userUid,
           roomId: docRef.id,
           board: boardString);
@@ -220,6 +222,7 @@ class UserSessionManager {
       room = Room(
           roomName: roomName,
           blackPlayerUid: userUid,
+          blackPlayerUsername: _user!.username,
           roomId: docRef.id,
           board: boardString);
     }
@@ -241,6 +244,7 @@ class UserSessionManager {
             .doc(roomId)
             .update({
           "whitePlayerUid": FirebaseAuth.instance.currentUser!.uid,
+          "whitePlayerUsername": _user!.username,
           "turn": FirebaseAuth.instance.currentUser!.uid,
           "status": "playing"
         });
@@ -250,6 +254,7 @@ class UserSessionManager {
             .doc(roomId)
             .update({
           "blackPlayerUid": FirebaseAuth.instance.currentUser!.uid,
+          "blackPlayerUsername": _user!.username,
           "status": "playing"
         });
       }
