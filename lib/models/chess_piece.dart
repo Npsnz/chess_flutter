@@ -45,7 +45,7 @@ class Rook extends ChessPiece {
   @override
   String toString() {
     // TODO: implement toString
-    String str = isWhite ? 'wRn' : 'bRn';
+    String str = isWhite ? 'wR' : 'bR';
     str += hasMoved ? 'm' : 'n';
     return str;
   }
@@ -65,7 +65,7 @@ class Knight extends ChessPiece {
   @override
   String toString() {
     // TODO: implement toString
-    String str = isWhite ? 'wNn' : 'bNn';
+    String str = isWhite ? 'wN' : 'bN';
     str += hasMoved ? 'm' : 'n';
     return str;
   }
@@ -85,7 +85,7 @@ class Bishop extends ChessPiece {
   @override
   String toString() {
     // TODO: implement toString
-    String str = isWhite ? 'wBn' : 'bBn';
+    String str = isWhite ? 'wB' : 'bB';
     str += hasMoved ? 'm' : 'n';
     return str;
   }
@@ -105,7 +105,7 @@ class Queen extends ChessPiece {
   @override
   String toString() {
     // TODO: implement toString
-    String str = isWhite ? 'wQn' : 'bQn';
+    String str = isWhite ? 'wQ' : 'bQ';
     str += hasMoved ? 'm' : 'n';
     return str;
   }
