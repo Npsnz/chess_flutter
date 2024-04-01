@@ -526,22 +526,13 @@ class _GameBoardState extends State<GameBoard> {
     }
     FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
       "board": hashBoardToString(board),
-    });
-    FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
       "recentPosition": [
         recentStartPosition[0],
         recentStartPosition[1],
         recentEndPosition[0],
         recentEndPosition[1]
       ],
-    });
-    FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
-      "ending": [
-        recentStartPosition[0],
-        recentStartPosition[1],
-        recentEndPosition[0],
-        recentEndPosition[1]
-      ],
+      "gameCondition": [false, false],
     });
     changeTurn();
   }
@@ -871,9 +862,10 @@ class _GameBoardState extends State<GameBoard> {
               piece: board[row][col],
               isSelected: isSelected,
               isValidMove: isValidMove,
-              wasLastMove: (recentStartPosition[0] == row &&
-                      recentStartPosition[1] == col) ||
-                  (recentEndPosition[0] == row && recentEndPosition[1] == col),
+              wasLastMove: (room.recentPosition[0] == row &&
+                      room.recentPosition[1] == col) ||
+                  (room.recentPosition[2] == row &&
+                      room.recentPosition[3] == col),
               isKingInCheck: isKingCheckSquare,
               haveCapturePiece: haveCapturePiece,
               rotateImage: !widget.isWhitePlayer,
