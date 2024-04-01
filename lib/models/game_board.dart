@@ -79,7 +79,9 @@ class _GameBoardState extends State<GameBoard> {
         .listen((event) {
       room = Room.fromMap(event.data()!);
       board = hashBoardFromStrings(room.board);
-      setState(() {});
+      setState(() {
+         isWhiteTurn = room.turn == room.whitePlayerUid;
+      });
     });
   }
 
@@ -529,6 +531,7 @@ class _GameBoardState extends State<GameBoard> {
         "turn": room.whitePlayerUid,
       });
     }
+    isWhiteTurn = !isWhiteTurn;
   }
 
   // IS KING IN CHECK?
