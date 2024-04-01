@@ -240,7 +240,7 @@ class _HomePageState extends State<HomePage> {
                               MaterialStatePropertyAll(Color(0xffD6D9E7)),
                           minimumSize: MaterialStatePropertyAll(Size(0, 0))),
                       child: const Padding(
-                        padding: EdgeInsets.fromLTRB(10, 2, 10, 2),
+                        padding: EdgeInsets.fromLTRB(10, 0, 10, 0),
                         child: Text(
                           "Join",
                           style: TextStyle(
@@ -260,7 +260,7 @@ class _HomePageState extends State<HomePage> {
                               MaterialStatePropertyAll(Color(0xffD6D9E7)),
                           minimumSize: MaterialStatePropertyAll(Size(0, 0))),
                       child: const Padding(
-                        padding: EdgeInsets.fromLTRB(5, 2, 5, 2),
+                        padding: EdgeInsets.fromLTRB(5, 0, 5, 0),
                         child: Text(
                           "Watch",
                           style: TextStyle(
