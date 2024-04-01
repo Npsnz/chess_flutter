@@ -173,7 +173,6 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget remainingGameItemListColumn() {
-    print(roomList.length);
     return Expanded(
       child: ListView.builder(
           padding: EdgeInsets.zero,

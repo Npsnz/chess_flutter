@@ -32,9 +32,12 @@ class _GameScreenState extends State<GameScreen> {
         .doc(room.roomId)
         .snapshots()
         .listen((event) {
-      room = Room.fromMap(event.data()!);
-
-      setState(() {});
+      Room newRoom = Room.fromMap(event.data()!);
+      if (room.board == newRoom.board) {
+        setState(() {
+          room = newRoom;
+        });
+      }
     });
   }
 
@@ -90,8 +93,7 @@ class _GameScreenState extends State<GameScreen> {
                     isWhitePlayer: true,
                     room: room,
                   )
-                : room.blackPlayerUid ==
-                        FirebaseAuth.instance.currentUser!.uid
+                : room.blackPlayerUid == FirebaseAuth.instance.currentUser!.uid
                     ? Transform.rotate(
                         angle: pi, // 180 degrees in radians
                         child: GameBoard(
