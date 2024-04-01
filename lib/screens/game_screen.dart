@@ -33,10 +33,12 @@ class _GameScreenState extends State<GameScreen> {
         .snapshots()
         .listen((event) {
       Room newRoom = Room.fromMap(event.data()!);
-      if (room.board == newRoom.board) {
-        setState(() {
-          room = newRoom;
-        });
+      print(newRoom);
+      if (room.whitePlayerUid != newRoom.whitePlayerUid ||
+          room.blackPlayerUid != newRoom.blackPlayerUid) {
+        print("เข้า");
+        
+        setState(() {room = newRoom;});
       }
     });
   }

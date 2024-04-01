@@ -69,9 +69,53 @@ class _TopWidgetDetailState extends State<TopWidgetDetail> {
       future: FirebaseFirestoreManager().getUserByUid(widget.uid),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+        return Row(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Container(
+              height: 73,
+              width: 73,
+              decoration:
+                  BoxDecoration(borderRadius: BorderRadius.circular(11.0)),
+              child: ClipRRect(
+                  borderRadius: BorderRadius.circular(11.0),
+                  child: Image.asset(
+                    'assets/images/profile.jpg',
+                    fit: BoxFit.cover,
+                  )),
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(2, 0, 0, 0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 300,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Finding a Player...',
+                        style: TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                ),
+                Row(
+                  children: [
+                    Text(""),
+                    // LostPiecesWidget(),
+                  ],
+                )
+              ],
+            ),
+          ),
+        ],
+      );
         }
         User user = User.fromMap(snapshot.data as Map<String, dynamic>);
         return Row(
