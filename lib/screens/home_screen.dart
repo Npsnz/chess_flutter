@@ -896,7 +896,7 @@ class _SettingsPageState extends State<SettingsPage> {
               Text(
                 UserSessionManager.user.username,
                 style:
-                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 23),
               ),
               const SizedBox(
                 height: 15,
@@ -974,7 +974,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         Text(
                           UserSessionManager.user.username,
                           style: const TextStyle(
-                              fontSize: 23, fontWeight: FontWeight.bold),
+                              fontSize: 19, fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(
                           height: 10,
