@@ -11,7 +11,6 @@ abstract class ChessPiece {
   @override
   String toString();
 
-
   set hasMoved(bool point) {
     wasMoved = point;
   }
@@ -47,9 +46,7 @@ class Rook extends ChessPiece {
   String toString() {
     // TODO: implement toString
     String str = isWhite ? 'wRn' : 'bRn';
-    if (hasMoved) {
-      str.replaceAll("n", "m");
-    }
+    str += hasMoved ? 'm' : 'n';
     return str;
   }
 }
@@ -69,9 +66,7 @@ class Knight extends ChessPiece {
   String toString() {
     // TODO: implement toString
     String str = isWhite ? 'wNn' : 'bNn';
-    if (hasMoved) {
-      str.replaceAll("n", "m");
-    }
+    str += hasMoved ? 'm' : 'n';
     return str;
   }
 }
@@ -91,9 +86,7 @@ class Bishop extends ChessPiece {
   String toString() {
     // TODO: implement toString
     String str = isWhite ? 'wBn' : 'bBn';
-    if (hasMoved) {
-      str.replaceAll("n", "m");
-    }
+    str += hasMoved ? 'm' : 'n';
     return str;
   }
 }
@@ -113,9 +106,7 @@ class Queen extends ChessPiece {
   String toString() {
     // TODO: implement toString
     String str = isWhite ? 'wQn' : 'bQn';
-    if (hasMoved) {
-      str.replaceAll("n", "m");
-    }
+    str += hasMoved ? 'm' : 'n';
     return str;
   }
 }
@@ -130,13 +121,11 @@ class King extends ChessPiece {
           imagePath:
               isWhite ? 'assets/images/w_king.png' : 'assets/images/b_king.png',
         );
-    @override
+  @override
   String toString() {
     // TODO: implement toString
-    String str = isWhite ? 'wKn' : 'bKn';
-    if (hasMoved) {
-      str.replaceAll("n", "m");
-    }
+    String str = isWhite ? 'wK' : 'bK';
+    str += hasMoved ? 'm' : 'n';
     return str;
   }
 }
@@ -158,16 +147,12 @@ class Pawn extends ChessPiece {
           imagePath:
               isWhite ? 'assets/images/w_pawn.png' : 'assets/images/b_pawn.png',
         );
-    @override
+  @override
   String toString() {
     // TODO: implement toString
-    String str = isWhite ? 'wPnf' : 'bPnf';
-    if (hasMoved) {
-      str.replaceAll("n", "m");
-    }
-    if(justDoubleMoved){
-      str.replaceAll("f", "t");
-    }
+    String str = isWhite ? 'wP' : 'bP';
+    str += hasMoved ? 'm' : 'n';
+    str += justDoubleMoved ? 't' : 'f';
     return str;
   }
 }
