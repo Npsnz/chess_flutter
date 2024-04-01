@@ -2,12 +2,15 @@ import 'package:chess_flutter/models/chess_piece.dart';
 import 'package:chess_flutter/models/message.dart';
 import 'package:chess_flutter/models/room.dart';
 import 'package:chess_flutter/models/user.dart';
+import 'package:chess_flutter/screens/game_screen.dart';
 import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
 import 'package:chess_flutter/services/method/hash_board.dart';
 import 'package:chess_flutter/services/method/initializeBoard.dart';
+import 'package:chess_flutter/services/method/show_snack_bar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide User;
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
 
 class UserSessionManager {
   static User?
@@ -108,6 +111,7 @@ class UserSessionManager {
         .doc(toUid)
         .collection("messageList")
         .add(message.toMap());
+    await FirebaseFirestoreManager().notifyUser(toUid);
   }
 
   //กดปุ่มเพิ่มเพื่อน
@@ -129,7 +133,6 @@ class UserSessionManager {
     });
     fetchUserData();
     //notify user that friend request sent
-    await FirebaseFirestoreManager().notifyUser(uid);
   }
 
   //กดปุ่มรับเพื่อน
@@ -154,6 +157,16 @@ class UserSessionManager {
     });
     //delete message
     await deleteMessage(uid);
+  }
+
+  static Future<void> declineFriend(String fromUid) async {
+    //delete friend request
+    await FirebaseFirestore.instance.collection("users").doc(fromUid).update({
+      "friendRequestsSent":
+          FieldValue.arrayRemove([FirebaseAuth.instance.currentUser?.uid])
+    });
+    //delete message
+    await deleteMessage(fromUid);
   }
 
   static Future<void> deleteMessage(String fromUid) async {
@@ -197,36 +210,81 @@ class UserSessionManager {
 
     var docRef = FirebaseFirestore.instance.collection("rooms").doc();
     if (isWhitePlayer) {
-      room = Room(roomName: roomName, whitePlayerUid: userUid, turn: userUid, roomId: docRef.id, board: boardString);
+      room = Room(
+          roomName: roomName,
+          whitePlayerUid: userUid,
+          turn: userUid,
+          roomId: docRef.id,
+          board: boardString);
     } else {
-      room = Room(roomName: roomName, blackPlayerUid: userUid, roomId: docRef.id, board: boardString);
+      room = Room(
+          roomName: roomName,
+          blackPlayerUid: userUid,
+          roomId: docRef.id,
+          board: boardString);
     }
     await docRef.set(room.toMap());
     return room;
   }
 
-  static Future<void> joinRoom(roomId) async{
-    var room = await FirebaseFirestore.instance.collection("rooms").doc(roomId).get();
-    if(room.exists){
+  static Future<void> joinRoom(roomId) async {
+    var room =
+        await FirebaseFirestore.instance.collection("rooms").doc(roomId).get();
+    if (room.exists) {
       var data = room.data();
-      if(data!["status"] != "waiting"){
+      if (data!["status"] != "waiting") {
         throw Exception("Room is not available");
       }
-      if(data["whitePlayerUid"] == ""){
-        await FirebaseFirestore.instance.collection("rooms").doc(roomId).update({
+      if (data["whitePlayerUid"] == "") {
+        await FirebaseFirestore.instance
+            .collection("rooms")
+            .doc(roomId)
+            .update({
           "whitePlayerUid": FirebaseAuth.instance.currentUser!.uid,
           "turn": FirebaseAuth.instance.currentUser!.uid,
           "status": "playing"
         });
-      }else if(data["blackPlayerUid"] == ""){
-        await FirebaseFirestore.instance.collection("rooms").doc(roomId).update({
+      } else if (data["blackPlayerUid"] == "") {
+        await FirebaseFirestore.instance
+            .collection("rooms")
+            .doc(roomId)
+            .update({
           "blackPlayerUid": FirebaseAuth.instance.currentUser!.uid,
           "status": "playing"
         });
       }
     }
   }
-  
+
+  static Future<void> requestMatch(String uid, String type) async {
+    //TODO: implement requestMatch
+    //send message match request to user
+    Message message = Message(
+        type: type,
+        fromUid: FirebaseAuth.instance.currentUser!.uid,
+        message: "Match request",
+        timestamp: Timestamp.now());
+    await sendMessage(message, uid);
+  }
+
+  static Future<void> acceptMatch(
+      BuildContext context, String uid, String roomId) async {
+    try {
+      Room room = Room.fromMap((await FirebaseFirestore.instance
+              .collection("rooms")
+              .doc(roomId)
+              .get())
+          .data()!);
+      await joinRoom(roomId);
+      Navigator.push(context,
+          MaterialPageRoute(builder: (context) => GameScreen(room: room)));
+    } catch (e) {
+      showSnackBar(context, "Room is not available");
+    }
+
+    //delete message
+    await deleteMessage(uid);
+  }
 
   static get user => _user;
 }

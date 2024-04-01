@@ -7,6 +7,7 @@ import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
 import 'package:chess_flutter/services/manager/firebase_storage_manager.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/method/show_snack_bar.dart';
+import 'package:chess_flutter/services/widgets/custom_alert_dialog.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/search_room_id_bar.dart';
 import 'package:chess_flutter/services/widgets/search_username_bar.dart';
@@ -162,7 +163,10 @@ class _HomePageState extends State<HomePage> {
           ),
           CustomButton(
             onTap: () {
-              Navigator.pushNamed(context, CreateRoomScreen.routeName);
+              showDialog(
+                  context: context,
+                  builder: (context) =>
+                      CreateGameAlertDialog(roomType: "public"));
             },
             text: "Create Game",
             radius: 14,
@@ -519,12 +523,19 @@ class _FriendPageState extends State<FriendPage> {
 
   Widget actionButton(String type, String uid) {
     if (type == "friend") {
-      return const TextButton(
-        onPressed: null,
-        style: ButtonStyle(
+      return TextButton(
+        onPressed: () {
+          showDialog(
+              context: context,
+              builder: (context) => CreateGameAlertDialog(
+                    uid: uid,
+                    roomType: "private",
+                  ));
+        },
+        style: const ButtonStyle(
           backgroundColor: MaterialStatePropertyAll(Color(0xffD6D9E7)),
         ),
-        child: Padding(
+        child: const Padding(
           padding: EdgeInsets.fromLTRB(5, 0, 5, 0),
           child: Text(
             "Match",
@@ -720,7 +731,11 @@ class _MessagesPageState extends State<MessagesPage> {
                             width: 10,
                           ),
                           TextButton(
-                              onPressed: () {},
+                              onPressed: () async {
+                                await UserSessionManager.declineFriend(
+                                    message["fromUid"]);
+                                setState(() {});
+                              },
                               style: ButtonStyle(
                                   minimumSize: const MaterialStatePropertyAll(
                                       Size(35, 35)),
@@ -738,7 +753,59 @@ class _MessagesPageState extends State<MessagesPage> {
                                 color: Colors.black,
                               ))
                         ]
-                      : [],
+                      : (text == "Match request")
+                          ? [
+                              TextButton(
+                                onPressed: () async {
+                                  await UserSessionManager.acceptMatch(context,
+                                      message["fromUid"], message["type"]);
+;                                 setState(() {});
+                                },
+                                style: ButtonStyle(
+                                    minimumSize: const MaterialStatePropertyAll(
+                                        Size(35, 35)),
+                                    padding: const MaterialStatePropertyAll(
+                                        EdgeInsets.fromLTRB(0, 0, 0, 0)),
+                                    backgroundColor:
+                                        const MaterialStatePropertyAll(
+                                            Color(0xff93DA86)),
+                                    shape: MaterialStatePropertyAll(
+                                        RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(6)))),
+                                child: const Icon(
+                                  LucideIcons.check,
+                                  color: Colors.black,
+                                ),
+                              ),
+                              const SizedBox(
+                                width: 10,
+                              ),
+                              TextButton(
+                                  onPressed: () {
+                                    UserSessionManager.deleteMessage(
+                                        message["fromUid"]);
+                                    setState(() {});
+                                  },
+                                  style: ButtonStyle(
+                                      minimumSize:
+                                          const MaterialStatePropertyAll(
+                                              Size(35, 35)),
+                                      padding: const MaterialStatePropertyAll(
+                                          EdgeInsets.fromLTRB(1, 1, 1, 1)),
+                                      backgroundColor:
+                                          const MaterialStatePropertyAll(
+                                              Color(0xffFF5A5A)),
+                                      shape: MaterialStatePropertyAll(
+                                          RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(6)))),
+                                  child: const Icon(
+                                    LucideIcons.x,
+                                    color: Colors.black,
+                                  ))
+                            ]
+                          : [],
                 )
               ],
             )

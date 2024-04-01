@@ -60,39 +60,37 @@ class HighLightButton extends StatefulWidget {
 class _HighLightButtonState extends State<HighLightButton> {
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: 3,
-        itemBuilder: (context, index) {
-          return Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  widget._selectedIndex = index;
-                });
-              },
-              child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8.0),
-                    border: Border.all(
-                      color: widget._selectedIndex == index
-                          ? Colors.green
-                          : Colors.transparent,
-                      width: 4.0,
-                    ),
+    return ListView.builder(
+      scrollDirection: Axis.horizontal,
+      itemCount: 3,
+      itemBuilder: (context, index) {
+        return Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: GestureDetector(
+            onTap: () {
+              setState(() {
+                widget._selectedIndex = index;
+              });
+            },
+            child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8.0),
+                  border: Border.all(
+                    color: widget._selectedIndex == index
+                        ? Colors.green
+                        : Colors.transparent,
+                    width: 4.0,
                   ),
-                  child: switch (index) {
-                    0 => Image.asset("assets/images/play_as_w_icon.png"),
-                    1 => Image.asset("assets/images/play_as_random_icon.png"),
-                    2 => Image.asset("assets/images/play_as_b_icon.png"),
-                    int() => throw UnimplementedError(),
-                  }),
-            ),
-          );
-        },
-      ),
+                ),
+                child: switch (index) {
+                  0 => Image.asset("assets/images/play_as_w_icon.png"),
+                  1 => Image.asset("assets/images/play_as_random_icon.png"),
+                  2 => Image.asset("assets/images/play_as_b_icon.png"),
+                  int() => throw UnimplementedError(),
+                }),
+          ),
+        );
+      },
     );
   }
 }
