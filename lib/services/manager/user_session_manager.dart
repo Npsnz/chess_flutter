@@ -209,6 +209,7 @@ class UserSessionManager {
     String userUid = FirebaseAuth.instance.currentUser!.uid;
     List<List<ChessPiece?>> board = initializeBoard();
     List<dynamic> boardString = hashBoardToString(board, [-1, -1]);
+    String userElo = _user!.elo.toString();
 
     var docRef = FirebaseFirestore.instance.collection("rooms").doc(roomId);
     if (isWhitePlayer) {
@@ -219,7 +220,9 @@ class UserSessionManager {
           turn: userUid,
           roomId: roomId,
           board: boardString,
-          roomType: roomType);
+          roomType: roomType,
+          whitePlayerElo: userElo,
+          );
     } else {
       room = Room(
           roomName: roomName,
@@ -227,7 +230,8 @@ class UserSessionManager {
           blackPlayerUsername: _user!.username,
           roomId: roomId,
           board: boardString,
-          roomType: roomType);
+          roomType: roomType,
+          blackPlayerElo: userElo,);
     }
     await docRef.set(room.toMap());
     return room;
@@ -249,7 +253,8 @@ class UserSessionManager {
           "whitePlayerUid": FirebaseAuth.instance.currentUser!.uid,
           "whitePlayerUsername": _user!.username,
           "turn": FirebaseAuth.instance.currentUser!.uid,
-          "status": "playing"
+          "status": "playing",
+          "whitePlayerElo": _user!.elo.toString(),
         });
       } else if (data["blackPlayerUid"] == "") {
         await FirebaseFirestore.instance
@@ -258,7 +263,8 @@ class UserSessionManager {
             .update({
           "blackPlayerUid": FirebaseAuth.instance.currentUser!.uid,
           "blackPlayerUsername": _user!.username,
-          "status": "playing"
+          "status": "playing",
+          "blackPlayerElo": _user!.elo.toString(),
         });
       }
     }

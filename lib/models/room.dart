@@ -8,6 +8,8 @@ class Room {
   String _blackPlayerUid;
   String _whitePlayerUsername;
   String _blackPlayerUsername;
+  String _whitePlayerElo;
+  String _blackPlayerElo;
   String _turn;
   String _status;
   Map<String, dynamic> _gameConditions;
@@ -26,6 +28,8 @@ class Room {
     String status = "waiting",
     String whitePlayerUsername = "",
     String blackPlayerUsername = "",
+    String whitePlayerElo = "",
+    String blackPlayerElo = "",
     Map<String, dynamic> gameConditions = const {
       'checkmate': false,
       'stalemate': false,
@@ -58,6 +62,8 @@ class Room {
     required roomType,
   })  : _whitePlayerUid = whitePlayerUid,
         _blackPlayerUid = blackPlayerUid,
+        _whitePlayerElo = whitePlayerElo,
+        _blackPlayerElo = blackPlayerElo,
         _whitePlayerUsername = whitePlayerUsername,
         _blackPlayerUsername = blackPlayerUsername,
         _whitePiecesTaken = whitePiecesTaken,
@@ -77,6 +83,8 @@ class Room {
       "blackPlayerUid": _blackPlayerUid,
       "whitePlayerUsername": _whitePlayerUsername,
       "blackPlayerUsername": _blackPlayerUsername,
+      "whitePlayerElo": _whitePlayerElo,
+      "blackPlayerElo": _blackPlayerElo,
       "whitePiecesTaken": _whitePiecesTaken,
       "blackPiecesTaken": _blackPiecesTaken,
       "turn": _turn,
@@ -95,6 +103,8 @@ class Room {
     return Room(
       whitePlayerUid: data["whitePlayerUid"],
       blackPlayerUid: data["blackPlayerUid"],
+      whitePlayerElo: data["whitePlayerElo"],
+      blackPlayerElo: data["blackPlayerElo"],
       turn: data["turn"],
       status: data["status"],
       gameConditions: data["gameConditions"],
@@ -124,5 +134,7 @@ class Room {
   get roomId => _roomId;
   get board => _board;
   get roomType => _roomType;
+  get whitePlayerElo => _whitePlayerElo;
+  get blackPlayerElo => _blackPlayerElo;
   set turn(dynamic turn) => _turn = turn;
 }

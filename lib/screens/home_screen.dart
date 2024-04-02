@@ -220,90 +220,116 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget remainingGameItem(Map<String, dynamic> room) {
+    String whitePlayerUsername = room["whitePlayerUsername"];
+    String blackPlayerUsername = room["blackPlayerUsername"];
+    String blackPlayerElo = room["blackPlayerElo"];
+    String whitePlayerElo = room["whitePlayerElo"];
+    Widget roomMatchStatus;
+    if (room["status"] != "waiting") {
+      roomMatchStatus = Column(
+        children: [
+          Text("White: $whitePlayerUsername ($whitePlayerElo)"),
+          
+          Text("Black: $blackPlayerUsername ($blackPlayerElo)"),
+        ],
+      );
+    } else {
+      roomMatchStatus = const Text("Playing");
+    }
     return Column(
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Image.asset(
               "assets/images/w_default_chessboard.png",
               scale: 3.75,
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  room["roomName"],
-                  style: const TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                const Text("Martin (1800) vs Jessica (1600)"),
-                const Text("Classic"),
-                const SizedBox(
-                  height: 10,
-                ),
-                Row(
-                  children: [
-                    TextButton(
-                      onPressed: () async {
-                        try {
-                          await UserSessionManager.joinRoom(room["roomId"]);
-                          room = await FirebaseFirestoreManager()
-                              .fetchRoomData(room);
-                          if (mounted) {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) =>
-                                        GameScreen(room: Room.fromMap(room))));
-                          }
-                        } catch (e) {
-                          if (mounted) {
-                            showSnackBar(context, "Room is not available.");
-                          }
-                        }
-                      },
-                      style: const ButtonStyle(
-                          backgroundColor:
-                              MaterialStatePropertyAll(Color(0xffD6D9E7)),
-                          minimumSize: MaterialStatePropertyAll(Size(0, 0))),
-                      child: const Padding(
-                        padding: EdgeInsets.fromLTRB(10, 0, 10, 0),
-                        child: Text(
-                          "Join",
-                          style: TextStyle(
-                              color: Colors.black,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 17),
+            Padding(
+              padding: const EdgeInsets.only(left: 15.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        "${room["roomName"]}",
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    ),
-                    const SizedBox(
-                      width: 10,
-                    ),
-                    TextButton(
-                      onPressed: () {},
-                      style: const ButtonStyle(
-                          backgroundColor:
-                              MaterialStatePropertyAll(Color(0xffD6D9E7)),
-                          minimumSize: MaterialStatePropertyAll(Size(0, 0))),
-                      child: const Padding(
-                        padding: EdgeInsets.fromLTRB(5, 0, 5, 0),
-                        child: Text(
-                          "Watch",
-                          style: TextStyle(
-                              color: Colors.black,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 17),
+                      const Text(" (classic)",
+                          style: TextStyle(fontSize: 15, color: Colors.white)),
+                    ],
+                  ),
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  roomMatchStatus,
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  Row(
+                    children: [
+                      TextButton(
+                        onPressed: () async {
+                          try {
+                            await UserSessionManager.joinRoom(room["roomId"]);
+                            room = await FirebaseFirestoreManager()
+                                .fetchRoomData(room);
+                            if (mounted) {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) => GameScreen(
+                                          room: Room.fromMap(room))));
+                            }
+                          } catch (e) {
+                            if (mounted) {
+                              showSnackBar(context, "Room is not available.");
+                            }
+                          }
+                        },
+                        style: const ButtonStyle(
+                            backgroundColor:
+                                MaterialStatePropertyAll(Color(0xffD6D9E7)),
+                            minimumSize: MaterialStatePropertyAll(Size(0, 0))),
+                        child: const Padding(
+                          padding: EdgeInsets.fromLTRB(10, 0, 10, 0),
+                          child: Text(
+                            "Join",
+                            style: TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 17),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      const SizedBox(
+                        width: 10,
+                      ),
+                      TextButton(
+                        onPressed: () {},
+                        style: const ButtonStyle(
+                            backgroundColor:
+                                MaterialStatePropertyAll(Color(0xffD6D9E7)),
+                            minimumSize: MaterialStatePropertyAll(Size(0, 0))),
+                        child: const Padding(
+                          padding: EdgeInsets.fromLTRB(5, 0, 5, 0),
+                          child: Text(
+                            "Watch",
+                            style: TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 17),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             )
           ],
         ),
@@ -883,8 +909,7 @@ class _SettingsPageState extends State<SettingsPage> {
         .doc(FirebaseAuth.instance.currentUser?.uid)
         .snapshots()
         .listen((event) {
-      if (event.data()!["profileImagesUrl"] !=
-          profileImageUrl) {
+      if (event.data()!["profileImagesUrl"] != profileImageUrl) {
         setState(() {
           profileImageUrl = event.data()!["profileImagesUrl"];
         });
@@ -942,7 +967,8 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         CustomProfileImage(
-            image: Image.network(profileImageUrl),),
+          image: Image.network(profileImageUrl),
+        ),
         const SizedBox(
           width: 10,
         ),
