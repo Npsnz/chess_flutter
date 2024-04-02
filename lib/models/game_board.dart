@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:chess_flutter/models/cal_candidate_moves.dart';
 import 'package:chess_flutter/models/chess_piece.dart';
@@ -96,6 +98,11 @@ class _GameBoardState extends State<GameBoard> {
     board = initializeBoard();
     room = widget.room;
     isWhiteTurn = (room.turn == room.whitePlayerUid);
+    // int K = 30;
+    // double WP1 = 1.0 /
+    //     (1.0 + pow(10, ((room.whitePlayerElo - room.blackPlayerElo) / 400)));
+    // double BP2 = 1.0 /
+    //     (1.0 + pow(10, ((room.blackPiecesTaken - room.whitePlayerElo) / 400)));
     FirebaseFirestore.instance
         .collection("rooms")
         .doc(room.roomId)
