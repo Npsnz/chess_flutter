@@ -210,7 +210,7 @@ class UserSessionManager {
     List<List<ChessPiece?>> board = initializeBoard();
     List<dynamic> boardString = hashBoardToString(board);
 
-    var docRef = FirebaseFirestore.instance.collection("rooms").doc();
+    var docRef = FirebaseFirestore.instance.collection("rooms").doc(roomId);
     if (isWhitePlayer) {
       room = Room(
           roomName: roomName,
