@@ -99,13 +99,23 @@ class _GameBoardState extends State<GameBoard> {
     room = widget.room;
     isWhiteTurn = (room.turn == room.whitePlayerUid);
     int myElo = FirebaseAuth.instance.currentUser!.uid == room.whitePlayerUid
-        ? room.whitePlayerElo
-        : room.blackPlayerElo;
+        ? int.parse(room.whitePlayerElo)
+        : int.parse(room.blackPlayerElo);
     int K = 30;
     double P1 = 1.0 /
-        (1.0 + pow(10, ((room.whitePlayerElo - room.blackPlayerElo) / 400)));
+        (1.0 +
+            pow(
+                10,
+                ((int.parse(room.whitePlayerElo) -
+                        int.parse(room.blackPlayerElo)) /
+                    400)));
     double P2 = 1.0 /
-        (1.0 + pow(10, ((room.blackPiecesTaken - room.whitePlayerElo) / 400)));
+        (1.0 +
+            pow(
+                10,
+                ((int.parse(room.blackPlayerElo) -
+                        int.parse(room.whitePlayerElo)) /
+                    400)));
     FirebaseFirestore.instance
         .collection("rooms")
         .doc(room.roomId)
