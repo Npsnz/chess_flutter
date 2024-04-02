@@ -24,12 +24,20 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> {
   late Room room;
+  String playerImgUrl1 = "";
+  String playerImgUrl2 = "";
   // int pointDifferent = calculatePoints();
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     room = widget.room;
+    if (room.blackPlayerUid == FirebaseAuth.instance.currentUser!.uid) {
+      playerImgUrl1 = UserSessionManager.user.profileImagesUrl;
+    }
+    else{
+      playerImgUrl2 = UserSessionManager.user.profileImagesUrl;
+    }
     FirebaseFirestore.instance
         .collection("rooms")
         .doc(room.roomId)
@@ -48,70 +56,88 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
+  Future<void> fetchImgUrl() async {
+    if (room.status == "waiting") return;
+    if(playerImgUrl1 == ""){
+      await FirebaseFirestoreManager().getUserByUid(room.blackPlayerUid).then((value) => playerImgUrl1 = value["profileImagesUrl"]);
+    }else{
+      playerImgUrl2 = UserSessionManager.user.profileImagesUrl;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     print(room.toMap());
     return PopScope(
-      canPop: false,
-      onPopInvoked: (didpop) {
-        showExitDialog(context);
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          backgroundColor: bgColor,
-          centerTitle: true,
-          actions: [
-            IconButton(
-              onPressed: () {
-                showExitDialog(context);
-              },
-              icon: Icon(
-                room.status == "waiting" ? Icons.close : Icons.flag,
-                size: 30,
+        canPop: false,
+        onPopInvoked: (didpop) {
+          showExitDialog(context);
+        },
+        child: FutureBuilder(
+          future: fetchImgUrl(),
+          builder: (BuildContext context, AsyncSnapshot<void> snapshot) {
+            return Scaffold(
+              appBar: AppBar(
+                automaticallyImplyLeading: false,
+                backgroundColor: bgColor,
+                centerTitle: true,
+                actions: [
+                  IconButton(
+                    onPressed: () {
+                      showExitDialog(context);
+                    },
+                    icon: Icon(
+                      room.status == "waiting" ? Icons.close : Icons.flag,
+                      size: 30,
+                    ),
+                  ),
+                ],
+                title: Text(
+                  room.roomName,
+                  style: const TextStyle(
+                      fontSize: 24, fontWeight: FontWeight.bold),
+                ),
               ),
-            ),
-          ],
-          title: Text(
-            room.roomName,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(6.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              (room.status == "waiting")
-                  ? TopWidgetDetail(uid: "")
-                  : (room.whitePlayerUid ==
-                          FirebaseAuth.instance.currentUser?.uid)
-                      ? TopWidgetDetail(uid: room.blackPlayerUid)
-                      : TopWidgetDetail(uid: room.whitePlayerUid),
-              room.whitePlayerUid == FirebaseAuth.instance.currentUser!.uid
-                  ? GameBoard(
-                      isWhitePlayer: true,
-                      room: room,
-                    )
-                  : room.blackPlayerUid ==
-                          FirebaseAuth.instance.currentUser!.uid
-                      ? Transform.rotate(
-                          angle: pi, // 180 degrees in radians
-                          child: GameBoard(
-                            isWhitePlayer: false,
+              body: Padding(
+                padding: const EdgeInsets.all(6.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    (room.status == "waiting")
+                        ? TopWidgetDetail(uid: "")
+                        : (room.whitePlayerUid ==
+                                FirebaseAuth.instance.currentUser?.uid)
+                            ? TopWidgetDetail(uid: room.blackPlayerUid)
+                            : TopWidgetDetail(uid: room.whitePlayerUid),
+                    room.whitePlayerUid ==
+                            FirebaseAuth.instance.currentUser!.uid
+                        ? GameBoard(
+                            isWhitePlayer: true,
                             room: room,
-                          ),
-                        )
-                      : GameBoard(
-                          isWhitePlayer: true,
-                          room: room,
-                        ),
-              const BottomWidgetDetail(),
-            ],
-          ),
-        ),
-      ),
-    );
+                            playerImgUrl2: playerImgUrl2,
+                          )
+                        : room.blackPlayerUid ==
+                                FirebaseAuth.instance.currentUser!.uid
+                            ? Transform.rotate(
+                                angle: pi, // 180 degrees in radians
+                                child: GameBoard(
+                                  isWhitePlayer: false,
+                                  room: room,
+                                  playerImgUrl2: playerImgUrl2,
+                                ),
+                              )
+                            : GameBoard(
+                                isWhitePlayer: true,
+                                room: room,
+                                playerImgUrl2: playerImgUrl2,
+                              ),
+                    const BottomWidgetDetail(),
+                  ],
+                ),
+              ),
+            );
+          },
+        ));
   }
 
   void showExitDialog(BuildContext context) {
