@@ -1,3 +1,4 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:chess_flutter/models/cal_candidate_moves.dart';
 import 'package:chess_flutter/models/chess_piece.dart';
 import 'package:chess_flutter/models/room.dart';
@@ -48,10 +49,22 @@ class _GameBoardState extends State<GameBoard> {
   List<List<int>> validMoves = [];
 
   // A list of white pieces that have been taken by the black player
-  List<ChessPiece> whitePiecesTaken = [];
+  Map<String, int> whitePiecesTaken = {
+    'pawn': 0,
+    'rook': 0,
+    'knight': 0,
+    'bishop': 0,
+    'queen': 0
+  };
 
   // A list of black pieces that have been taken by the white player
-  List<ChessPiece> blackPiecesTaken = [];
+  Map<String, int> blackPiecesTaken = {
+    'pawn': 0,
+    'rook': 0,
+    'knight': 0,
+    'bishop': 0,
+    'queen': 0
+  };
 
   // A booleon to indicate whose turn it is
   late bool isWhiteTurn;
@@ -68,7 +81,9 @@ class _GameBoardState extends State<GameBoard> {
 
   int score = 0;
 
-  List<dynamic> gameConditionList = [false, false, false];
+  List<dynamic> gameConditionList = [false, false, false, false, false, false];
+
+  final player = AudioPlayer();
 
   @override
   void initState() {
@@ -110,8 +125,20 @@ class _GameBoardState extends State<GameBoard> {
 
       setState(() {
         isWhiteTurn = room.turn == room.whitePlayerUid;
+        if (room.gameConditions['check']) {
+          playCheckSound();
+        } else if (room.gameConditions['capture']) {
+          playCaptureSound();
+        } else if (room.gameConditions['castling']) {
+          playCastlingSound();
+        } else if (room.gameConditions['promotion']) {
+          playPromotionSound();
+        } else {
+          playMoveSound();
+        }
         if (room.gameConditions['checkmate']) {
           UserSessionManager.deleteRoom(room.roomId);
+          playNotifySound();
           showDialog(
               context: context,
               builder: (context) => AlertDialog(
@@ -130,6 +157,7 @@ class _GameBoardState extends State<GameBoard> {
                   ));
         } else if (room.gameConditions['stalemate']) {
           UserSessionManager.deleteRoom(room.roomId);
+          playNotifySound();
           showDialog(
               context: context,
               builder: (context) => AlertDialog(
@@ -145,6 +173,7 @@ class _GameBoardState extends State<GameBoard> {
                     ],
                   ));
         }
+        gameConditionList = [false, false, false, false, false, false];
       });
     });
   }
@@ -467,12 +496,47 @@ class _GameBoardState extends State<GameBoard> {
   Future<void> movePiece(int newRow, int newCol) async {
     // if the new spot has an enemy piece
     if (board[newRow][newCol] != null) {
+      gameConditionList[3] = true;
       // add the captured piece to the appropriate list
       var capturedPiece = board[newRow][newCol];
       if (capturedPiece!.isWhite) {
-        gameProvider.addWhitePiece(capturedPiece);
+        switch (capturedPiece.type) {
+          case ChessPieceType.pawn:
+            whitePiecesTaken['pawn'] = whitePiecesTaken['pawn']! + 1;
+            break;
+          case ChessPieceType.knight:
+            whitePiecesTaken['knight'] = whitePiecesTaken['knight']! + 1;
+            break;
+          case ChessPieceType.bishop:
+            whitePiecesTaken['bishop'] = whitePiecesTaken['bishop']! + 1;
+            break;
+          case ChessPieceType.rook:
+            whitePiecesTaken['rook'] = whitePiecesTaken['rook']! + 1;
+            break;
+          case ChessPieceType.queen:
+            whitePiecesTaken['queen'] = whitePiecesTaken['queen']! + 1;
+            break;
+          default:
+        }
       } else {
-        gameProvider.addBlackPiece(capturedPiece);
+        switch (capturedPiece.type) {
+          case ChessPieceType.pawn:
+            blackPiecesTaken['pawn'] = blackPiecesTaken['pawn']! + 1;
+            break;
+          case ChessPieceType.knight:
+            blackPiecesTaken['knight'] = blackPiecesTaken['knight']! + 1;
+            break;
+          case ChessPieceType.bishop:
+            blackPiecesTaken['bishop'] = blackPiecesTaken['bishop']! + 1;
+            break;
+          case ChessPieceType.rook:
+            blackPiecesTaken['rook'] = blackPiecesTaken['rook']! + 1;
+            break;
+          case ChessPieceType.queen:
+            blackPiecesTaken['queen'] = blackPiecesTaken['queen']! + 1;
+            break;
+          default:
+        }
       }
     }
 
@@ -487,6 +551,7 @@ class _GameBoardState extends State<GameBoard> {
 
       // check if the king is castling
       if (!selectedPiece!.hasMoved && (newCol - selectedCol).abs() > 1) {
+        gameConditionList[4] = true;
         // kingside castling
         if (newCol > selectedCol) {
           // move the rook
@@ -517,6 +582,7 @@ class _GameBoardState extends State<GameBoard> {
         await selectPromotionPiece(context, selectedPiece!.isWhite)
             .then((promotionPiece) {
           if (promotionPiece != null) {
+            gameConditionList[5] = true;
             selectedPiece = promotionPiece;
           }
         });
@@ -579,7 +645,10 @@ class _GameBoardState extends State<GameBoard> {
           'checkmate': gameConditionList[0],
           'stalemate': gameConditionList[1],
           'check': gameConditionList[2],
+          'capture': gameConditionList[3],
         },
+        "whitePiecesTaken": whitePiecesTaken,
+        "blackPiecesTaken": blackPiecesTaken,
         "turn": room.blackPlayerUid,
       });
     } else {
@@ -599,7 +668,12 @@ class _GameBoardState extends State<GameBoard> {
           'checkmate': gameConditionList[0],
           'stalemate': gameConditionList[1],
           'check': gameConditionList[2],
+          'capture': gameConditionList[3],
+          'castling': gameConditionList[4],
+          'promotion': gameConditionList[5],
         },
+        "whitePiecesTaken": whitePiecesTaken,
+        "blackPiecesTaken": blackPiecesTaken,
         "turn": room.whitePlayerUid,
       });
     }
@@ -835,12 +909,34 @@ class _GameBoardState extends State<GameBoard> {
     return points;
   }
 
-  List<ChessPiece> getWhitePiecesTaken() {
-    return whitePiecesTaken;
+  Future<void> playMoveSound() async {
+    player.audioCache = AudioCache(prefix: 'assets/audios/');
+    await player.play(AssetSource('move-self.mp3'));
   }
 
-  List<ChessPiece> getBlackPiecesTaken() {
-    return blackPiecesTaken;
+  Future<void> playCaptureSound() async {
+    player.audioCache = AudioCache(prefix: 'assets/audios/');
+    await player.play(AssetSource('capture.mp3'));
+  }
+
+  Future<void> playNotifySound() async {
+    player.audioCache = AudioCache(prefix: 'assets/audios/');
+    await player.play(AssetSource('notify.mp3'));
+  }
+
+  Future<void> playCastlingSound() async {
+    player.audioCache = AudioCache(prefix: 'assets/audios/');
+    await player.play(AssetSource('castle.mp3'));
+  }
+
+  Future<void> playCheckSound() async {
+    player.audioCache = AudioCache(prefix: 'assets/audios/');
+    await player.play(AssetSource('move-check.mp3'));
+  }
+
+  Future<void> playPromotionSound() async {
+    player.audioCache = AudioCache(prefix: 'assets/audios/');
+    await player.play(AssetSource('promote.mp3'));
   }
 
   @override
