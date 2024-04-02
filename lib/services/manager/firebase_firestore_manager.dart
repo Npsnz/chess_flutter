@@ -16,10 +16,12 @@ class FirebaseFirestoreManager {
     return result.docs.isNotEmpty;
   }
 
-  Future<List<Map<String, dynamic>>> getRoomByRoomId(String roomId) async{
-    final data = await _firestore.collection("rooms").where("roomId", isGreaterThanOrEqualTo: roomId).where(
-      "type", isEqualTo: "public"
-    ).get();
+  Future<List<Map<String, dynamic>>> getRoomByRoomId(String roomId) async {
+    final data = await _firestore
+        .collection("rooms")
+        .where("roomId", isGreaterThanOrEqualTo: roomId)
+        .where("type", isEqualTo: "public")
+        .get();
     return data.docs.map((doc) => doc.data()).toList();
   }
 
@@ -51,11 +53,40 @@ class FirebaseFirestoreManager {
       }
     });
   }
-  Future<Map<String, dynamic>> fetchRoomData(Map<String, dynamic> roomMap) async{
-    Map<String,dynamic> roomData = {};
-    await FirebaseFirestore.instance.collection("rooms").doc(roomMap["roomId"]).get().then((value) {
+
+  Future<Map<String, dynamic>> fetchRoomData(
+      Map<String, dynamic> roomMap) async {
+    Map<String, dynamic> roomData = {};
+    await FirebaseFirestore.instance
+        .collection("rooms")
+        .doc(roomMap["roomId"])
+        .get()
+        .then((value) {
       roomData = value.data()!;
     });
     return roomData;
+  }
+
+  Future<void> updateElo(
+      String gameResult, String winnerUid, String currentUid) async {
+    if (gameResult == 'Draw') {
+      await _firestore.collection("users").doc(currentUid).update({
+        "totalGamesPlayed": FieldValue.increment(1),
+        "totalGamesDraw": FieldValue.increment(1),
+      });
+    } else {
+      if (winnerUid == currentUid) {
+        await _firestore.collection("users").doc(currentUid).update({
+          "totalGamesPlayed": FieldValue.increment(1),
+          "totalGamesWin": FieldValue.increment(1),
+        });
+      } else {
+        await _firestore.collection("users").doc(currentUid).update({
+          "totalGamesPlayed": FieldValue.increment(1),
+          "totalGamesLose": FieldValue.increment(1),
+        });
+      }
+    }
+    UserSessionManager.fetchUserData();
   }
 }
