@@ -335,6 +335,7 @@ class _GameBoardState extends State<GameBoard> {
                           ),
                           const SizedBox(height: 10.0),
                           Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Image.asset(
                                 'assets/images/Aron.png', // Path to your winner image
