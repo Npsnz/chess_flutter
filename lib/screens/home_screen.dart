@@ -876,37 +876,42 @@ class _SettingsPageState extends State<SettingsPage> {
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const SizedBox(
-            height: 50,
+          Column(
+            children: [
+              const SizedBox(
+                height: 50,
+              ),
+              profileSection(),
+              const Divider(),
+              const SizedBox(
+                height: 10,
+              ),
+              statisticSection(),
+              
+            ],
           ),
-          profileSection(),
-          const Divider(),
-          const SizedBox(
-            height: 10,
-          ),
-          statisticSection(),
           TextButton(
-            onPressed: () async {
-              await UserSessionManager.logout();
-              if (context.mounted) {
-                Navigator.pushReplacementNamed(context, LoginScreen.routeName);
-              }
-            },
-            style: ButtonStyle(
-                backgroundColor:
-                    const MaterialStatePropertyAll(Color(0xffD6D9E7)),
-                shape: MaterialStatePropertyAll(RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14))),
-                minimumSize: const MaterialStatePropertyAll(Size(500, 45))),
-            child: const Text(
-              "Logout",
-              style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black),
-            ),
-          )
+                onPressed: () {
+                  showDialog(
+                      context: context,
+                      builder: (context) => const ConfirmLogoutAlertDialog());
+                },
+                style: ButtonStyle(
+                    backgroundColor:
+                        const MaterialStatePropertyAll(Color(0xffD6D9E7)),
+                    shape: MaterialStatePropertyAll(RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14))),
+                    minimumSize: const MaterialStatePropertyAll(Size(500, 45))),
+                child: const Text(
+                  "Logout",
+                  style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black),
+                ),
+              )
         ],
       ),
     );
