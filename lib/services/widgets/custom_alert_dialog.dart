@@ -34,11 +34,10 @@ class CreateGameAlertDialog extends StatelessWidget {
                     : playAs == 0
                         ? true
                         : false;
-                Room room = await UserSessionManager.createRoom(isWhitePlayer);
+                Room room = await UserSessionManager.createRoom(isWhitePlayer, roomType);
                 if (roomType == "private") {
                   UserSessionManager.requestMatch(uid, room.roomId);
                 }
-                print(room.roomName);
                 Navigator.push(
                     context,
                     MaterialPageRoute(

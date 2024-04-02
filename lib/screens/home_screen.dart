@@ -118,7 +118,10 @@ class _HomePageState extends State<HomePage> {
     docRef.snapshots().listen((snapshot) {
       roomList = [];
       for (var room in snapshot.docs) {
-        roomList.add(room.data());
+        // no private type
+        if (room.data()["roomType"] != "private") {
+          roomList.add(room.data());
+        }
       }
       setState(() {});
     });
@@ -155,7 +158,11 @@ class _HomePageState extends State<HomePage> {
             valueListenable: searchRoomIdBar.isSearching,
             builder: (context, isSearching, child) {
               if (isSearching) {
-                return const CircularProgressIndicator();
+                return Expanded(
+                  child: ListView(
+                padding: EdgeInsets.zero,
+                children: const [Center(child: CircularProgressIndicator())],
+              ));
               }
               if (searchRoomIdBar.roomIdController.text.isEmpty) {
                 return FutureBuilder(
@@ -173,14 +180,15 @@ class _HomePageState extends State<HomePage> {
               }
               searchedRoomList = searchRoomIdBar.searchedResultRoomId;
               if (searchedRoomList.isNotEmpty) {
-                return remainingGameItemListColumn(
-                  searchedRoomList
-                );
+                return remainingGameItemListColumn(searchedRoomList);
               }
-              return const Text("No results found.");
+              return Expanded(
+                  child: ListView(
+                padding: EdgeInsets.zero,
+                children: const [Center(child: Text("no results found."))],
+              ));
             },
-          )
-          ,
+          ),
           const SizedBox(
             height: 25,
           ),
@@ -675,6 +683,8 @@ class _MessagesPageState extends State<MessagesPage> {
                     const SizedBox(
                       height: 20,
                     ),
+                    (messageList.isEmpty)
+                        ? const Text("No messages found.") :
                     messageListColumn()
                   ]),
                 );

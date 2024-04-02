@@ -52,7 +52,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                           ? true
                           : false;
                   Room room = 
-                      await UserSessionManager.createRoom(isWhitePlayer);
+                      await UserSessionManager.createRoom(isWhitePlayer, "public");
                   print(room.roomName);
                   Navigator.push(
                       context,

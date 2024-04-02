@@ -14,6 +14,7 @@ class Room {
   List<dynamic> _recentPosition;
   final String _roomName;
   final String _roomId;
+  final String _roomType;
   List<dynamic> _board;
 
   Room({
@@ -28,6 +29,7 @@ class Room {
     required String roomName,
     required String roomId,
     required List<dynamic> board,
+    required roomType,
   })  : _whitePlayerUid = whitePlayerUid,
         _blackPlayerUid = blackPlayerUid,
         _whitePlayerUsername = whitePlayerUsername,
@@ -38,7 +40,8 @@ class Room {
         _recentPosition = recentPosition,
         _roomName = roomName,
         _roomId = roomId,
-        _board = board;
+        _board = board,
+        _roomType = roomType;
   //toMap
   Map<String, dynamic> toMap() {
     return {
@@ -53,6 +56,7 @@ class Room {
       "roomName": _roomName,
       "roomId": _roomId,
       "board": board,
+      "roomType": _roomType,
     };
   }
 
@@ -68,6 +72,9 @@ class Room {
       roomName: data["roomName"],
       roomId: data["roomId"],
       board: data["board"],
+      whitePlayerUsername: data["whitePlayerUsername"],
+      blackPlayerUsername: data["blackPlayerUsername"],
+      roomType: data["roomType"],
     );
   }
 
@@ -82,5 +89,6 @@ class Room {
   get roomName => _roomName;
   get roomId => _roomId;
   get board => _board;
+  get roomType => _roomType;
   set turn(dynamic turn) => _turn = turn;
 }

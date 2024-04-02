@@ -2,6 +2,7 @@
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
+import 'package:chess_flutter/services/method/show_snack_bar.dart';
 import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_textfield.dart';
 import 'package:flutter/material.dart';
@@ -50,6 +51,9 @@ class _SetUsernameScreenState extends State<SetUsernameScreen> {
     setState(() {
       _isSearching = false;
       usernameExists;
+      if(usernameExists && !_isSearching){
+        showSnackBar(context, "Username already exists");
+      }
     });
   }
 

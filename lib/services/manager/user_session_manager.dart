@@ -202,10 +202,10 @@ class UserSessionManager {
     });
   }
 
-  static Future<Room> createRoom(bool isWhitePlayer) async {
+  static Future<Room> createRoom(bool isWhitePlayer, String roomType) async {
     Room room;
     String roomId = generateSixDigitNumber();
-    String roomName = "Room ${roomId}";
+    String roomName = "Room $roomId";
     String userUid = FirebaseAuth.instance.currentUser!.uid;
     List<List<ChessPiece?>> board = initializeBoard();
     List<dynamic> boardString = hashBoardToString(board);
@@ -218,14 +218,16 @@ class UserSessionManager {
           whitePlayerUsername: _user!.username,
           turn: userUid,
           roomId: roomId,
-          board: boardString);
+          board: boardString,
+          roomType: roomType);
     } else {
       room = Room(
           roomName: roomName,
           blackPlayerUid: userUid,
           blackPlayerUsername: _user!.username,
           roomId: roomId,
-          board: boardString);
+          board: boardString,
+          roomType: roomType);
     }
     await docRef.set(room.toMap());
     return room;
