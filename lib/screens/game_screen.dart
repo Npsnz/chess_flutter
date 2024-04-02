@@ -82,8 +82,11 @@ class _GameScreenState extends State<GameScreen> {
                                   .update({
                                 "gameConditions": {
                                   'resign': true,
-                                }
-                              });
+                                  
+                                },
+                                "turn" : FirebaseAuth.instance.currentUser!.uid == room.whitePlayerUid ? "White" : "Black"
+                              },
+                              );
                             },
                       child: Text('Yes'),
                     ),
