@@ -11,6 +11,7 @@ import 'package:chess_flutter/services/method/hash_board.dart';
 import 'package:chess_flutter/services/method/initializeBoard.dart';
 import 'package:chess_flutter/services/style/color.dart';
 import 'package:chess_flutter/services/style/seperate_square_method.dart';
+import 'package:chess_flutter/services/widgets/custom_profile_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -101,9 +102,11 @@ class _GameBoardState extends State<GameBoard> {
         .listen((event) {
       room = Room.fromMap(event.data()!);
       if (room.gameConditions["resign"]) {
+        playNotifySound();
+
         showDialog(
             context: context,
-            builder: (context) => Container(
+            builder: (context) => SizedBox(
                   width: 300,
                   child: AlertDialog(
                     backgroundColor: overlayColor,
@@ -122,27 +125,23 @@ class _GameBoardState extends State<GameBoard> {
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
+                        const Text(
                           'Winner',
                           style: TextStyle(
                             fontSize: 22.0,
                             fontWeight: FontWeight.bold,
-                            color: const Color.fromARGB(255, 255, 255, 255),
+                            color: Color.fromARGB(255, 255, 255, 255),
                           ),
                         ),
                         const SizedBox(height: 10.0),
-                        Image.asset(
-                          'assets/images/Aron.png', // Path to your winner image
-                          width: 100.0, // Set the width
-                          height: 100.0, // Set the height
-                        ),
+                        CustomProfileImage(image: Image.network(room.roomType)),
                         const SizedBox(height: 10.0),
                         Text(
                           '${room.turn} resigned!',
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 22.0,
                             fontWeight: FontWeight.bold,
-                            color: const Color.fromARGB(255, 255, 255, 255),
+                            color: Color.fromARGB(255, 255, 255, 255),
                           ),
                         ),
                       ],
@@ -155,18 +154,18 @@ class _GameBoardState extends State<GameBoard> {
                             Navigator.pushReplacementNamed(
                                 context, HomeScreen.routeName);
                           },
-                          child: DefaultTextStyle(
+                          child: const DefaultTextStyle(
                             style: TextStyle(
                               fontSize: 18.0, // Set the font size
                               fontWeight:
                                   FontWeight.bold, // Set the font weight
-                              color: const Color.fromARGB(
+                              color: Color.fromARGB(
                                   255, 255, 255, 255), // Set the color
                             ),
-                            child: const Text('Exit'),
+                            child: Text('Exit'),
                           ),
                           style: TextButton.styleFrom(
-                            backgroundColor: Color(
+                            backgroundColor: const Color(
                                 0xff485061), // This is the background color of the button
                           ),
                         ),
@@ -174,7 +173,175 @@ class _GameBoardState extends State<GameBoard> {
                     ],
                   ),
                 ));
+        UserSessionManager.deleteRoom(room.roomId);
         return;
+      }
+      if (room.gameConditions['checkmate']) {
+        int elo = 100;
+        String winnerUid;
+        winnerUid = isWhiteTurn ? room.blackPlayerUid : room.whitePlayerUid;
+        elo = 100;
+
+        String currentUid = FirebaseAuth.instance.currentUser!.uid;
+        FirebaseFirestoreManager()
+            .updateElo("have winner", winnerUid, currentUid);
+
+        playNotifySound();
+        showDialog(
+            context: context,
+            builder: (context) => SizedBox(
+                  width: 300,
+                  child: AlertDialog(
+                    backgroundColor: overlayColor,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.0)),
+                    title: const DefaultTextStyle(
+                      style: TextStyle(
+                        fontSize: 28.0, // Set the font size
+                        fontWeight: FontWeight.bold, // Set the font weight
+                        color:
+                            Color.fromARGB(255, 255, 255, 255), // Set the color
+                      ),
+                      child: Center(child: Text('Game End')),
+                    ),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          'Winner',
+                          style: TextStyle(
+                            fontSize: 22.0,
+                            fontWeight: FontWeight.bold,
+                            color: Color.fromARGB(255, 255, 255, 255),
+                          ),
+                        ),
+                        const SizedBox(height: 10.0),
+                        CustomProfileImage(image: Image.network(room.roomType)),
+                        const SizedBox(height: 10.0),
+                        Text(
+                          '${isWhiteTurn ? room.whitePlayerUsername : room.blackPlayerUsername} wins!',
+                          style: const TextStyle(
+                            fontSize: 22.0,
+                            fontWeight: FontWeight.bold,
+                            color: Color.fromARGB(255, 255, 255, 255),
+                          ),
+                        ),
+                      ],
+                    ),
+                    actions: [
+                      Center(
+                        child: TextButton(
+                          onPressed: () {
+                            Navigator.pop(context);
+                            Navigator.pushReplacementNamed(
+                                context, HomeScreen.routeName);
+                          },
+                          style: TextButton.styleFrom(
+                            backgroundColor: const Color(
+                                0xff485061), // This is the background color of the button
+                          ),
+                          child: const DefaultTextStyle(
+                            style: TextStyle(
+                              fontSize: 18.0, // Set the font size
+                              fontWeight:
+                                  FontWeight.bold, // Set the font weight
+                              color: Color.fromARGB(
+                                  255, 255, 255, 255), // Set the color
+                            ),
+                            child: Text('Exit'),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ));
+        UserSessionManager.deleteRoom(room.roomId);
+        return;
+      }
+      if (room.gameConditions['stalemate']) {
+        String winnerUid =
+            !isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
+        String currentUid = FirebaseAuth.instance.currentUser!.uid;
+        FirebaseFirestoreManager().updateElo("Draw", winnerUid, currentUid);
+        UserSessionManager.deleteRoom(room.roomId);
+        playNotifySound();
+        showDialog(
+            context: context,
+            builder: (context) => Container(
+                  width: 300,
+                  child: AlertDialog(
+                    backgroundColor: overlayColor,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.0)),
+                    title: const DefaultTextStyle(
+                      style: TextStyle(
+                        fontSize: 28.0, // Set the font size
+                        fontWeight: FontWeight.bold, // Set the font weight
+                        color:
+                            Color.fromARGB(255, 255, 255, 255), // Set the color
+                      ),
+                      child: Center(child: Text('Game End')),
+                    ),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          'Draw',
+                          style: TextStyle(
+                            fontSize: 22.0,
+                            fontWeight: FontWeight.bold,
+                            color: Color.fromARGB(255, 255, 255, 255),
+                          ),
+                        ),
+                        const SizedBox(height: 10.0),
+                        Row(
+                          children: [
+                            Image.asset(
+                              'assets/images/Aron.png', // Path to your winner image
+                              width: 100.0, // Set the width
+                              height: 100.0, // Set the height
+                            ),
+                            const SizedBox(
+                              width: 10.0,
+                            ),
+                            Image.asset(
+                              'assets/images/Aron.png', // Path to your winner image
+                              width: 100.0, // Set the width
+                              height: 100.0, // Set the height
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    actions: [
+                      Center(
+                        child: TextButton(
+                          onPressed: () {
+                            Navigator.pop(context);
+                            Navigator.pushReplacementNamed(
+                                context, HomeScreen.routeName);
+                          },
+                          child: const DefaultTextStyle(
+                            style: TextStyle(
+                              fontSize: 18.0, // Set the font size
+                              fontWeight:
+                                  FontWeight.bold, // Set the font weight
+                              color: Color.fromARGB(
+                                  255, 255, 255, 255), // Set the color
+                            ),
+                            child: Text('Exit'),
+                          ),
+                          style: TextButton.styleFrom(
+                            backgroundColor: const Color(
+                                0xff485061), // This is the background color of the button
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ));
       }
       print(room);
       print(room.gameConditions);
@@ -213,179 +380,6 @@ class _GameBoardState extends State<GameBoard> {
           playPromotionSound();
         } else {
           playMoveSound();
-        }
-        if (room.gameConditions['checkmate'] || room.gameConditions['resign']) {
-          int elo = 100;
-          String winnerUid;
-          if (room.gameConditions['checkmate']) {
-            winnerUid = isWhiteTurn ? room.blackPlayerUid : room.whitePlayerUid;
-            elo = 100;
-          } else {
-            winnerUid = isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
-            elo = -100;
-          }
-
-          String currentUid = FirebaseAuth.instance.currentUser!.uid;
-          FirebaseFirestoreManager()
-              .updateElo("have winner", winnerUid, currentUid);
-          UserSessionManager.deleteRoom(room.roomId);
-          playNotifySound();
-          showDialog(
-              context: context,
-              builder: (context) => Container(
-                    width: 300,
-                    child: AlertDialog(
-                      backgroundColor: overlayColor,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.0)),
-                      title: const DefaultTextStyle(
-                        style: TextStyle(
-                          fontSize: 28.0, // Set the font size
-                          fontWeight: FontWeight.bold, // Set the font weight
-                          color: Color.fromARGB(
-                              255, 255, 255, 255), // Set the color
-                        ),
-                        child: Center(child: const Text('Game End')),
-                      ),
-                      content: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Winner',
-                            style: TextStyle(
-                              fontSize: 22.0,
-                              fontWeight: FontWeight.bold,
-                              color: const Color.fromARGB(255, 255, 255, 255),
-                            ),
-                          ),
-                          const SizedBox(height: 10.0),
-                          Image.asset(
-                            'assets/images/Aron.png', // Path to your winner image
-                            width: 100.0, // Set the width
-                            height: 100.0, // Set the height
-                          ),
-                          const SizedBox(height: 10.0),
-                          Text(
-                            '${!isWhiteTurn ? room.whitePlayerUsername : room.blackPlayerUsername} wins!',
-                            style: TextStyle(
-                              fontSize: 22.0,
-                              fontWeight: FontWeight.bold,
-                              color: const Color.fromARGB(255, 255, 255, 255),
-                            ),
-                          ),
-                        ],
-                      ),
-                      actions: [
-                        Center(
-                          child: TextButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              Navigator.pushReplacementNamed(
-                                  context, HomeScreen.routeName);
-                            },
-                            child: DefaultTextStyle(
-                              style: TextStyle(
-                                fontSize: 18.0, // Set the font size
-                                fontWeight:
-                                    FontWeight.bold, // Set the font weight
-                                color: const Color.fromARGB(
-                                    255, 255, 255, 255), // Set the color
-                              ),
-                              child: const Text('Exit'),
-                            ),
-                            style: TextButton.styleFrom(
-                              backgroundColor: Color(
-                                  0xff485061), // This is the background color of the button
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ));
-        } else if (room.gameConditions['stalemate']) {
-          String winnerUid =
-              !isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
-          String currentUid = FirebaseAuth.instance.currentUser!.uid;
-          FirebaseFirestoreManager().updateElo("Draw", winnerUid, currentUid);
-          UserSessionManager.deleteRoom(room.roomId);
-          playNotifySound();
-          showDialog(
-              context: context,
-              builder: (context) => Container(
-                    width: 300,
-                    child: AlertDialog(
-                      backgroundColor: overlayColor,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.0)),
-                      title: const DefaultTextStyle(
-                        style: TextStyle(
-                          fontSize: 28.0, // Set the font size
-                          fontWeight: FontWeight.bold, // Set the font weight
-                          color: Color.fromARGB(
-                              255, 255, 255, 255), // Set the color
-                        ),
-                        child: Center(child: const Text('Game End')),
-                      ),
-                      content: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Draw',
-                            style: TextStyle(
-                              fontSize: 22.0,
-                              fontWeight: FontWeight.bold,
-                              color: const Color.fromARGB(255, 255, 255, 255),
-                            ),
-                          ),
-                          const SizedBox(height: 10.0),
-                          Row(
-                            children: [
-                              Image.asset(
-                                'assets/images/Aron.png', // Path to your winner image
-                                width: 100.0, // Set the width
-                                height: 100.0, // Set the height
-                              ),
-                              SizedBox(
-                                width: 10.0,
-                              ),
-                              Image.asset(
-                                'assets/images/Aron.png', // Path to your winner image
-                                width: 100.0, // Set the width
-                                height: 100.0, // Set the height
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      actions: [
-                        Center(
-                          child: TextButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              Navigator.pushReplacementNamed(
-                                  context, HomeScreen.routeName);
-                            },
-                            child: DefaultTextStyle(
-                              style: TextStyle(
-                                fontSize: 18.0, // Set the font size
-                                fontWeight:
-                                    FontWeight.bold, // Set the font weight
-                                color: const Color.fromARGB(
-                                    255, 255, 255, 255), // Set the color
-                              ),
-                              child: const Text('Exit'),
-                            ),
-                            style: TextButton.styleFrom(
-                              backgroundColor: Color(
-                                  0xff485061), // This is the background color of the button
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ));
         }
         gameConditionList = [false, false, false, false, false, false, false];
       });
@@ -832,9 +826,16 @@ class _GameBoardState extends State<GameBoard> {
     });
 
     // check if it's check mate
-    if (isCheckMate(!isWhiteTurn))
+    if (isCheckMate(!isWhiteTurn)) {
       gameConditionList[0] = true;
-    else if (isStatement(!isWhiteTurn)) gameConditionList[1] = true;
+      FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
+        "gameConditions": {
+          'checkmate': true,
+        },
+        "roomType": UserSessionManager.user.profileImagesUrl
+      });
+      return;
+    } else if (isStatement(!isWhiteTurn)) gameConditionList[1] = true;
 
     changeTurn();
   }

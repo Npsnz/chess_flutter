@@ -8,12 +8,12 @@ List<List<ChessPiece?>> initializeBoard() {
     // newBoard[3][3] = ChessPiece(type: ChessPieceType.bishop, isWhite: true, imagePath: 'lib/images/bishop.png');
 
     // Place pawns
-    for (int i = 0; i < 8; i++) {
+    /*for (int i = 0; i < 8; i++) {
       newBoard[6][i] = Pawn(isWhite: true);
       newBoard[1][i] = Pawn(isWhite: false);
-    }
+    }*/
 
-    newBoard[7][0] = Rook(isWhite: true);
+    /*newBoard[7][0] = Rook(isWhite: true);
     newBoard[7][7] = Rook(isWhite: true);
     newBoard[0][0] = Rook(isWhite: false);
     newBoard[0][7] = Rook(isWhite: false);
@@ -29,7 +29,7 @@ List<List<ChessPiece?>> initializeBoard() {
     newBoard[7][2] = Bishop(isWhite: true);
     newBoard[7][5] = Bishop(isWhite: true);
     newBoard[0][2] = Bishop(isWhite: false);
-    newBoard[0][5] = Bishop(isWhite: false);
+    newBoard[0][5] = Bishop(isWhite: false);*/
 
     newBoard[7][3] = Queen(isWhite: true);
     newBoard[0][3] = Queen(isWhite: false);
