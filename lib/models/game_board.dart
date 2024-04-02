@@ -98,11 +98,14 @@ class _GameBoardState extends State<GameBoard> {
     board = initializeBoard();
     room = widget.room;
     isWhiteTurn = (room.turn == room.whitePlayerUid);
-    // int K = 30;
-    // double WP1 = 1.0 /
-    //     (1.0 + pow(10, ((room.whitePlayerElo - room.blackPlayerElo) / 400)));
-    // double BP2 = 1.0 /
-    //     (1.0 + pow(10, ((room.blackPiecesTaken - room.whitePlayerElo) / 400)));
+    int myElo = FirebaseAuth.instance.currentUser!.uid == room.whitePlayerUid
+        ? room.whitePlayerElo
+        : room.blackPlayerElo;
+    int K = 30;
+    double P1 = 1.0 /
+        (1.0 + pow(10, ((room.whitePlayerElo - room.blackPlayerElo) / 400)));
+    double P2 = 1.0 /
+        (1.0 + pow(10, ((room.blackPiecesTaken - room.whitePlayerElo) / 400)));
     FirebaseFirestore.instance
         .collection("rooms")
         .doc(room.roomId)
@@ -114,12 +117,13 @@ class _GameBoardState extends State<GameBoard> {
         String winnerUid;
         winnerUid =
             room.turn == "White" ? room.blackPlayerUid : room.whitePlayerUid;
+        double DP = room.turn == "White" ? P1 : P2;
 
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
         if (isGameEnd == false) {
           isGameEnd = true;
           FirebaseFirestoreManager()
-              .updateElo("have winner", winnerUid, currentUid);
+              .updateElo("have winner", winnerUid, currentUid, myElo, DP, K);
         }
         showDialog(
             context: context,
@@ -194,16 +198,15 @@ class _GameBoardState extends State<GameBoard> {
         return;
       }
       if (room.gameConditions['checkmate']) {
-        int elo = 100;
         String winnerUid;
         winnerUid = !isWhiteTurn ? room.blackPlayerUid : room.whitePlayerUid;
-        elo = 100;
+        double DP = isWhiteTurn ? P2 : P1;
 
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
         if (isGameEnd == false) {
           isGameEnd = true;
           FirebaseFirestoreManager()
-              .updateElo("have winner", winnerUid, currentUid);
+              .updateElo("have winner", winnerUid, currentUid, myElo, DP, K);
         }
 
         playNotifySound();
@@ -283,9 +286,14 @@ class _GameBoardState extends State<GameBoard> {
         String winnerUid =
             !isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
+        double DP =
+            FirebaseAuth.instance.currentUser!.uid == room.whitePlayerUid
+                ? P1
+                : P2;
         if (isGameEnd == false) {
           isGameEnd = true;
-          FirebaseFirestoreManager().updateElo("Draw", winnerUid, currentUid);
+          FirebaseFirestoreManager()
+              .updateElo("Draw", winnerUid, currentUid, myElo, DP, K);
         }
 
         playNotifySound();
@@ -322,11 +330,13 @@ class _GameBoardState extends State<GameBoard> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            CustomProfileImage(image: Image.network(room.playerImgUrl1)),
+                            CustomProfileImage(
+                                image: Image.network(room.playerImgUrl1)),
                             const SizedBox(
                               width: 10.0,
                             ),
-                           CustomProfileImage(image: Image.network(room.playerImgUrl2)),
+                            CustomProfileImage(
+                                image: Image.network(room.playerImgUrl2)),
                           ],
                         ),
                       ],
@@ -861,7 +871,7 @@ class _GameBoardState extends State<GameBoard> {
       return;
     } else if (isStatement(!isWhiteTurn)) {
       gameConditionList[1] = true;
-       FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
+      FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
         "gameConditions": {
           'checkmate': gameConditionList[0],
           'stalemate': gameConditionList[1],

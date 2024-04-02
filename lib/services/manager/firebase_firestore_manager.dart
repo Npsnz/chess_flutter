@@ -67,23 +67,26 @@ class FirebaseFirestoreManager {
     return roomData;
   }
 
-  Future<void> updateElo(
-      String gameResult, String winnerUid, String currentUid) async {
+  Future<void> updateElo(String gameResult, String winnerUid, String currentUid,
+      int myElo, double DP, int K) async {
     if (gameResult == 'Draw') {
       await _firestore.collection("users").doc(currentUid).update({
         "totalGamesPlayed": FieldValue.increment(1),
         "totalGamesDraw": FieldValue.increment(1),
+        "elo": myElo + (K * (0.5 - DP)).round(),
       });
     } else {
       if (winnerUid == currentUid) {
         await _firestore.collection("users").doc(currentUid).update({
           "totalGamesPlayed": FieldValue.increment(1),
           "totalGamesWin": FieldValue.increment(1),
+          "elo": myElo + (K * DP).round(),
         });
       } else {
         await _firestore.collection("users").doc(currentUid).update({
           "totalGamesPlayed": FieldValue.increment(1),
           "totalGamesLose": FieldValue.increment(1),
+          "elo": myElo - (K * DP).round(),
         });
       }
     }
