@@ -222,6 +222,7 @@ class UserSessionManager {
         board: boardString,
         roomType: roomType,
         whitePlayerElo: userElo,
+        playerImgUrl2 : _user!.profileImagesUrl
       );
     } else {
       room = Room(
@@ -232,6 +233,7 @@ class UserSessionManager {
         board: boardString,
         roomType: roomType,
         blackPlayerElo: userElo,
+        playerImgUrl1 : _user!.profileImagesUrl
       );
     }
     await docRef.set(room.toMap());
