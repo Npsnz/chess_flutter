@@ -59,7 +59,6 @@ class _GameBoardState extends State<GameBoard> {
   // initial position of kings (keep track of this to make it easier later to see if king is in check)
   List<int> whiteKingPosition = [7, 4];
   List<int> blackKingPosition = [0, 4];
-  bool checkStatus = false;
 
   List<int> recentStartPosition = [-1, -1];
   List<int> recentEndPosition = [-1, -1];
@@ -534,12 +533,10 @@ class _GameBoardState extends State<GameBoard> {
 
     // see if any kings are under attack
     if (isKingInCheck(!isWhiteTurn)) {
-      checkStatus = true;
       gameConditionList[2] = true;
       kingCheckedPosition =
           !isWhiteTurn ? whiteKingPosition : blackKingPosition;
     } else {
-      checkStatus = false;
       gameConditionList[2] = false;
     }
 
@@ -817,7 +814,6 @@ class _GameBoardState extends State<GameBoard> {
   void resetGame() {
     Navigator.pop(context);
     board = initializeBoard();
-    checkStatus = false;
     whitePiecesTaken.clear();
     blackPiecesTaken.clear();
     whiteKingPosition = [7, 4];
