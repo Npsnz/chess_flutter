@@ -20,6 +20,8 @@ class Room {
   List<dynamic> _board;
   Map<String, dynamic> _whitePiecesTaken;
   Map<String, dynamic> _blackPiecesTaken;
+  String _playerImgUrl1;
+  String _playerImgUrl2;
 
   Room({
     String whitePlayerUid = "",
@@ -61,6 +63,8 @@ class Room {
     required String roomId,
     required List<dynamic> board,
     required roomType,
+    String playerImgUrl1 = "",
+    String playerImgUrl2 = "",
   })  : _whitePlayerUid = whitePlayerUid,
         _blackPlayerUid = blackPlayerUid,
         _whitePlayerElo = whitePlayerElo,
@@ -76,7 +80,9 @@ class Room {
         _roomName = roomName,
         _roomId = roomId,
         _board = board,
-        _roomType = roomType;
+        _roomType = roomType,
+        _playerImgUrl1 = playerImgUrl1,
+        _playerImgUrl2 = playerImgUrl2;
   //toMap
   Map<String, dynamic> toMap() {
     return {
@@ -96,6 +102,8 @@ class Room {
       "roomId": _roomId,
       "board": board,
       "roomType": _roomType,
+      "playerImgUrl1": _playerImgUrl1,
+      "playerImgUrl2": _playerImgUrl2,
     };
   }
 
@@ -118,6 +126,8 @@ class Room {
       whitePiecesTaken: data["whitePiecesTaken"],
       blackPiecesTaken: data["blackPiecesTaken"],
       roomType: data["roomType"],
+      playerImgUrl1: data["playerImgUrl1"],
+      playerImgUrl2: data["playerImgUrl2"],
     );
   }
 
@@ -137,5 +147,7 @@ class Room {
   get roomType => _roomType;
   get whitePlayerElo => _whitePlayerElo;
   get blackPlayerElo => _blackPlayerElo;
+  get playerImgUrl1 => _playerImgUrl1;
+  get playerImgUrl2 => _playerImgUrl2;
   set turn(dynamic turn) => _turn = turn;
 }

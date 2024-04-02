@@ -19,10 +19,9 @@ import 'package:flutter/material.dart';
 
 class GameBoard extends StatefulWidget {
   final bool isWhitePlayer;
-  String playerImgUrl2;
   Room room;
 
-  GameBoard({super.key, required this.isWhitePlayer, required this.room, required this.playerImgUrl2});
+  GameBoard({super.key, required this.isWhitePlayer, required this.room});
 
   @override
   State<GameBoard> createState() => _GameBoardState();
@@ -316,11 +315,11 @@ class _GameBoardState extends State<GameBoard> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            CustomProfileImage(image: Image.network(UserSessionManager.user.profileImagesUrl)),
+                            CustomProfileImage(image: Image.network(room.playerImgUrl1)),
                             const SizedBox(
                               width: 10.0,
                             ),
-                           CustomProfileImage(image: Image.network(widget.playerImgUrl2)),
+                           CustomProfileImage(image: Image.network(room.playerImgUrl2)),
                           ],
                         ),
                       ],
