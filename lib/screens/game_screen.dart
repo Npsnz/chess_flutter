@@ -24,20 +24,12 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> {
   late Room room;
-  String playerImgUrl1 = "";
-  String playerImgUrl2 = "";
   // int pointDifferent = calculatePoints();
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     room = widget.room;
-    if (room.blackPlayerUid == FirebaseAuth.instance.currentUser!.uid) {
-      playerImgUrl1 = UserSessionManager.user.profileImagesUrl;
-    }
-    else{
-      playerImgUrl2 = UserSessionManager.user.profileImagesUrl;
-    }
     FirebaseFirestore.instance
         .collection("rooms")
         .doc(room.roomId)
@@ -48,7 +40,6 @@ class _GameScreenState extends State<GameScreen> {
       if (room.whitePlayerUid != newRoom.whitePlayerUid ||
           room.blackPlayerUid != newRoom.blackPlayerUid) {
         print("เข้า");
-
         setState(() {
           room = newRoom;
         });
@@ -56,14 +47,6 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
-  Future<void> fetchImgUrl() async {
-    if (room.status == "waiting") return;
-    if(playerImgUrl1 == ""){
-      await FirebaseFirestoreManager().getUserByUid(room.blackPlayerUid).then((value) => playerImgUrl1 = value["profileImagesUrl"]);
-    }else{
-      playerImgUrl2 = UserSessionManager.user.profileImagesUrl;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,10 +56,7 @@ class _GameScreenState extends State<GameScreen> {
         onPopInvoked: (didpop) {
           showExitDialog(context);
         },
-        child: FutureBuilder(
-          future: fetchImgUrl(),
-          builder: (BuildContext context, AsyncSnapshot<void> snapshot) {
-            return Scaffold(
+        child: Scaffold(
               appBar: AppBar(
                 automaticallyImplyLeading: false,
                 backgroundColor: bgColor,
@@ -114,7 +94,6 @@ class _GameScreenState extends State<GameScreen> {
                         ? GameBoard(
                             isWhitePlayer: true,
                             room: room,
-                            playerImgUrl2: playerImgUrl2,
                           )
                         : room.blackPlayerUid ==
                                 FirebaseAuth.instance.currentUser!.uid
@@ -123,21 +102,17 @@ class _GameScreenState extends State<GameScreen> {
                                 child: GameBoard(
                                   isWhitePlayer: false,
                                   room: room,
-                                  playerImgUrl2: playerImgUrl2,
                                 ),
                               )
                             : GameBoard(
                                 isWhitePlayer: true,
                                 room: room,
-                                playerImgUrl2: playerImgUrl2,
                               ),
                     const BottomWidgetDetail(),
                   ],
                 ),
               ),
-            );
-          },
-        ));
+            ));
   }
 
   void showExitDialog(BuildContext context) {

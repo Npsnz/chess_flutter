@@ -256,6 +256,7 @@ class UserSessionManager {
           "turn": FirebaseAuth.instance.currentUser!.uid,
           "status": "playing",
           "whitePlayerElo": _user!.elo.toString(),
+          "playerImgUrl1" : _user!.profileImagesUrl
         });
       } else if (data["blackPlayerUid"] == "") {
         await FirebaseFirestore.instance
@@ -266,6 +267,7 @@ class UserSessionManager {
           "blackPlayerUsername": _user!.username,
           "status": "playing",
           "blackPlayerElo": _user!.elo.toString(),
+          "playerImgUrl2" : _user!.profileImagesUrl
         });
       }
     }
