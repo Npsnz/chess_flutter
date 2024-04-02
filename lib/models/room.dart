@@ -10,8 +10,8 @@ class Room {
   String _blackPlayerUsername;
   String _turn;
   String _status;
-  List<dynamic> _gameCondition;
-  List<dynamic> _recentPosition;
+  Map<String, dynamic> _gameConditions;
+  Map<String, dynamic> _gamePositions;
   final String _roomName;
   final String _roomId;
   final String _roomType;
@@ -24,8 +24,15 @@ class Room {
     String status = "waiting",
     String whitePlayerUsername = "",
     String blackPlayerUsername = "",
-    List<dynamic> gameCondition = const [false, false],
-    List<dynamic> recentPosition = const [-1, -1, -1, -1],
+    Map<String, dynamic> gameConditions = const {
+      'checkmate': false,
+      'stalemate': false,
+      'check': false,
+    },
+    Map<String, dynamic> gamePositions = const {
+      'recentPosition': [-1, -1, -1, -1],
+      'checkPosition': [-1, -1],
+    },
     required String roomName,
     required String roomId,
     required List<dynamic> board,
@@ -36,8 +43,8 @@ class Room {
         _blackPlayerUsername = blackPlayerUsername,
         _turn = turn,
         _status = status,
-        _gameCondition = gameCondition,
-        _recentPosition = recentPosition,
+        _gameConditions = gameConditions,
+        _gamePositions = gamePositions,
         _roomName = roomName,
         _roomId = roomId,
         _board = board,
@@ -51,8 +58,8 @@ class Room {
       "blackPlayerUsername": _blackPlayerUsername,
       "turn": _turn,
       "status": _status,
-      "gameCondition": _gameCondition,
-      "recentPosition": _recentPosition,
+      "gameConditions": _gameConditions,
+      "gamePositions": _gamePositions,
       "roomName": _roomName,
       "roomId": _roomId,
       "board": board,
@@ -67,8 +74,8 @@ class Room {
       blackPlayerUid: data["blackPlayerUid"],
       turn: data["turn"],
       status: data["status"],
-      gameCondition: data["gameCondition"],
-      recentPosition: data["recentPosition"],
+      gameConditions: data["gameConditions"],
+      gamePositions: data["gamePositions"],
       roomName: data["roomName"],
       roomId: data["roomId"],
       board: data["board"],
@@ -84,8 +91,8 @@ class Room {
   get blackPlayerUsername => _blackPlayerUsername;
   get turn => _turn;
   get status => _status;
-  get gameCondition => _gameCondition;
-  get recentPosition => _recentPosition;
+  get gameConditions => _gameConditions;
+  get gamePositions => _gamePositions;
   get roomName => _roomName;
   get roomId => _roomId;
   get board => _board;
