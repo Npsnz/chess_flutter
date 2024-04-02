@@ -272,7 +272,6 @@ class UserSessionManager {
   }
 
   static Future<void> deleteRoom(String roomId) async {
-    await Future.delayed(const Duration(seconds: 10));
     await FirebaseFirestore.instance.collection("rooms").doc(roomId).delete();
   }
 
