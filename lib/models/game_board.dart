@@ -94,7 +94,7 @@ class _GameBoardState extends State<GameBoard> {
     board = gameProvider.board;
     board = initializeBoard();
     room = widget.room;
-    isWhiteTurn = room.turn == room.whitePlayerUid;
+    isWhiteTurn = (room.turn == room.whitePlayerUid);
     FirebaseFirestore.instance
         .collection("rooms")
         .doc(room.roomId)
@@ -109,8 +109,10 @@ class _GameBoardState extends State<GameBoard> {
             : room.whitePlayerUid;
 
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
-        FirebaseFirestoreManager()
+        if(currentUid == winnerUid) {
+          FirebaseFirestoreManager()
             .updateElo("have winner", winnerUid, currentUid);
+        }
         showDialog(
             context: context,
             builder: (context) => SizedBox(
@@ -186,10 +188,11 @@ class _GameBoardState extends State<GameBoard> {
       if (room.gameConditions['checkmate']) {
         int elo = 100;
         String winnerUid;
-        winnerUid = isWhiteTurn ? room.blackPlayerUid : room.whitePlayerUid;
+        winnerUid = !isWhiteTurn ? room.blackPlayerUid : room.whitePlayerUid;
         elo = 100;
 
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
+        if(currentUid == winnerUid)
         FirebaseFirestoreManager()
             .updateElo("have winner", winnerUid, currentUid);
 
