@@ -138,10 +138,17 @@ class _GameBoardState extends State<GameBoard> {
         } else {
           playMoveSound();
         }
-        if (room.gameConditions['checkmate']) {
+        if (room.gameConditions['checkmate'] || room.gameConditions['resign']) {
           int elo = 100;
-          String winnerUid =
-              !isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
+          String winnerUid;
+          if (room.gameConditions['checkmate']) {
+            winnerUid = isWhiteTurn ? room.blackPlayerUid : room.whitePlayerUid;
+            elo = 100;
+          } else {
+            winnerUid = isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
+            elo = -100;
+          }
+
           String currentUid = FirebaseAuth.instance.currentUser!.uid;
           FirebaseFirestoreManager()
               .updateElo("have winner", winnerUid, currentUid);
@@ -162,7 +169,7 @@ class _GameBoardState extends State<GameBoard> {
                           color: Color.fromARGB(
                               255, 255, 255, 255), // Set the color
                         ),
-                        child: Center(child: const Text('Check Mate')),
+                        child: Center(child: const Text('Game End')),
                       ),
                       content: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -242,7 +249,7 @@ class _GameBoardState extends State<GameBoard> {
                           color: Color.fromARGB(
                               255, 255, 255, 255), // Set the color
                         ),
-                        child: Center(child: const Text('Stalemate')),
+                        child: Center(child: const Text('Game End')),
                       ),
                       content: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -304,7 +311,7 @@ class _GameBoardState extends State<GameBoard> {
                     ),
                   ));
         }
-        gameConditionList = [false, false, false, false, false, false];
+        gameConditionList = [false, false, false, false, false, false, false];
       });
     });
   }

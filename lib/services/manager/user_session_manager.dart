@@ -214,24 +214,25 @@ class UserSessionManager {
     var docRef = FirebaseFirestore.instance.collection("rooms").doc(roomId);
     if (isWhitePlayer) {
       room = Room(
-          roomName: roomName,
-          whitePlayerUid: userUid,
-          whitePlayerUsername: _user!.username,
-          turn: userUid,
-          roomId: roomId,
-          board: boardString,
-          roomType: roomType,
-          whitePlayerElo: userElo,
-          );
+        roomName: roomName,
+        whitePlayerUid: userUid,
+        whitePlayerUsername: _user!.username,
+        turn: userUid,
+        roomId: roomId,
+        board: boardString,
+        roomType: roomType,
+        whitePlayerElo: userElo,
+      );
     } else {
       room = Room(
-          roomName: roomName,
-          blackPlayerUid: userUid,
-          blackPlayerUsername: _user!.username,
-          roomId: roomId,
-          board: boardString,
-          roomType: roomType,
-          blackPlayerElo: userElo,);
+        roomName: roomName,
+        blackPlayerUid: userUid,
+        blackPlayerUsername: _user!.username,
+        roomId: roomId,
+        board: boardString,
+        roomType: roomType,
+        blackPlayerElo: userElo,
+      );
     }
     await docRef.set(room.toMap());
     return room;

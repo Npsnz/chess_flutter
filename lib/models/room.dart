@@ -37,6 +37,7 @@ class Room {
       'capture': false,
       'castling': false,
       'promotion': false,
+      'resign': false,
     },
     Map<String, dynamic> gamePositions = const {
       'recentPosition': [-1, -1, -1, -1],

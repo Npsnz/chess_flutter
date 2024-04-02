@@ -1,5 +1,7 @@
 import 'package:chess_flutter/models/game_board.dart';
 import 'package:chess_flutter/models/room.dart';
+import 'package:chess_flutter/screens/home_screen.dart';
+import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/style/color.dart';
 import 'package:chess_flutter/services/widgets/bottom_widget_detail.dart';
 import 'package:chess_flutter/services/widgets/top_widget_detail.dart';
@@ -50,12 +52,55 @@ class _GameScreenState extends State<GameScreen> {
     print(room.toMap());
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: bgColor,
         centerTitle: true,
-        leading: IconButton(
-          onPressed: () {},
-          icon: const Icon(Icons.menu),
-        ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text('Confirm Action'),
+                  content: Text(room.status == "waiting"
+                      ? 'Are you sure you want to exit?'
+                      : 'Are you sure you want to resign?'),
+                  actions: [
+                    TextButton(
+                      onPressed: room.status == "waiting"
+                          ? () {
+                              Navigator.pop(context);
+                              Navigator.pushReplacementNamed(
+                                  context, HomeScreen.routeName);
+                              UserSessionManager.deleteRoom(room.roomId);
+                            }
+                          : () {
+                              Navigator.pop(context);
+                              FirebaseFirestore.instance
+                                  .collection("rooms")
+                                  .doc(room.roomId)
+                                  .update({
+                                "gameConditions": {
+                                  'resign': true,
+                                }
+                              });
+                            },
+                      child: Text('Yes'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text('No'),
+                    ),
+                  ],
+                ),
+              );
+            },
+            icon: Icon(
+              room.status == "waiting" ? Icons.close : Icons.flag,
+              size: 30,
+            ),
+          ),
+        ],
         title: Text(
           room.roomName,
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
