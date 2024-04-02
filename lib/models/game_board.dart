@@ -101,6 +101,7 @@ class _GameBoardState extends State<GameBoard> {
         .listen((event) {
       room = Room.fromMap(event.data()!);
       if (room.gameConditions["resign"]) {
+        UserSessionManager.deleteRoom(room.roomId);
         showDialog(
             context: context,
             builder: (context) => Container(
@@ -214,17 +215,10 @@ class _GameBoardState extends State<GameBoard> {
         } else {
           playMoveSound();
         }
-        if (room.gameConditions['checkmate'] || room.gameConditions['resign']) {
+        if (room.gameConditions['checkmate']) {
           int elo = 100;
-          String winnerUid;
-          if (room.gameConditions['checkmate']) {
-            winnerUid = isWhiteTurn ? room.blackPlayerUid : room.whitePlayerUid;
-            elo = 100;
-          } else {
-            winnerUid = isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
-            elo = -100;
-          }
-
+          String winnerUid =
+              isWhiteTurn ? room.blackPlayerUid : room.whitePlayerUid;
           String currentUid = FirebaseAuth.instance.currentUser!.uid;
           FirebaseFirestoreManager()
               .updateElo("have winner", winnerUid, currentUid);

@@ -79,13 +79,17 @@ class _GameScreenState extends State<GameScreen> {
                               FirebaseFirestore.instance
                                   .collection("rooms")
                                   .doc(room.roomId)
-                                  .update({
-                                "gameConditions": {
-                                  'resign': true,
-                                  
+                                  .update(
+                                {
+                                  "gameConditions": {
+                                    'resign': true,
+                                  },
+                                  "turn":
+                                      FirebaseAuth.instance.currentUser!.uid ==
+                                              room.whitePlayerUid
+                                          ? "White"
+                                          : "Black"
                                 },
-                                "turn" : FirebaseAuth.instance.currentUser!.uid == room.whitePlayerUid ? "White" : "Black"
-                              },
                               );
                             },
                       child: Text('Yes'),
