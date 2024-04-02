@@ -465,7 +465,7 @@ class _GameBoardState extends State<GameBoard> {
   }
 
   // MOVE PIECE
-  void movePiece(int newRow, int newCol) {
+  Future<void> movePiece(int newRow, int newCol) async {
     // if the new spot has an enemy piece
     if (board[newRow][newCol] != null) {
       // add the captured piece to the appropriate list
@@ -515,10 +515,10 @@ class _GameBoardState extends State<GameBoard> {
       } else if ((selectedPiece!.isWhite && newRow == 0) ||
           (!selectedPiece!.isWhite && newRow == 7)) {
         // The pawn has reached the opposite end of the board and can be promoted
-        selectPromotionPiece(context).then((promotionPiece) {
+        await selectPromotionPiece(context, selectedPiece!.isWhite)
+            .then((promotionPiece) {
           if (promotionPiece != null) {
-            board[newRow][newCol] = promotionPiece;
-            setState(() {});
+            selectedPiece = promotionPiece;
           }
         });
       }
@@ -776,7 +776,8 @@ class _GameBoardState extends State<GameBoard> {
     return false;
   }
 
-  Future<ChessPiece?> selectPromotionPiece(BuildContext context) async {
+  Future<ChessPiece?> selectPromotionPiece(
+      BuildContext context, bool isWhite) async {
     return await showDialog<ChessPiece>(
         context: context,
         builder: (BuildContext context) {
@@ -785,25 +786,25 @@ class _GameBoardState extends State<GameBoard> {
             children: <Widget>[
               SimpleDialogOption(
                 onPressed: () {
-                  Navigator.pop(context, Rook(isWhite: true));
+                  Navigator.pop(context, Rook(isWhite: isWhite));
                 },
                 child: const Text('Rook'),
               ),
               SimpleDialogOption(
                 onPressed: () {
-                  Navigator.pop(context, Bishop(isWhite: true));
+                  Navigator.pop(context, Bishop(isWhite: isWhite));
                 },
                 child: const Text('Bishop'),
               ),
               SimpleDialogOption(
                 onPressed: () {
-                  Navigator.pop(context, Knight(isWhite: true));
+                  Navigator.pop(context, Knight(isWhite: isWhite));
                 },
                 child: const Text('Knight'),
               ),
               SimpleDialogOption(
                 onPressed: () {
-                  Navigator.pop(context, Queen(isWhite: true));
+                  Navigator.pop(context, Queen(isWhite: isWhite));
                 },
                 child: const Text('Queen'),
               ),
