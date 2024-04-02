@@ -5,6 +5,7 @@ import 'package:chess_flutter/models/room.dart';
 import 'package:chess_flutter/models/square.dart';
 import 'package:chess_flutter/provider/game_provider.dart';
 import 'package:chess_flutter/screens/home_screen.dart';
+import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/method/hash_board.dart';
 import 'package:chess_flutter/services/method/initializeBoard.dart';
@@ -137,6 +138,12 @@ class _GameBoardState extends State<GameBoard> {
           playMoveSound();
         }
         if (room.gameConditions['checkmate']) {
+          int elo = 100;
+          String winnerUid =
+              !isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
+          String currentUid = FirebaseAuth.instance.currentUser!.uid;
+          FirebaseFirestoreManager()
+              .updateElo("have winner", winnerUid, currentUid);
           UserSessionManager.deleteRoom(room.roomId);
           playNotifySound();
           showDialog(
