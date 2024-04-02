@@ -229,34 +229,108 @@ class _HomePageState extends State<HomePage> {
       roomMatchStatus = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("White: $whitePlayerUsername ($whitePlayerElo)"),
-          const Text(
-            "vs",
-            style: TextStyle(color: Color.fromARGB(255, 233, 111, 102)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                  width: 10.0,
+                  height: 10.0,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  )),
+              Text(" $whitePlayerUsername ($whitePlayerElo)"),
+            ],
           ),
-          Text("Black: $blackPlayerUsername ($blackPlayerElo)"),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                  width: 10.0,
+                  height: 10.0,
+                  decoration: BoxDecoration(
+                    color: Colors.black,
+                    shape: BoxShape.circle,
+                  )),
+              Text(" $blackPlayerUsername ($blackPlayerElo)"),
+            ],
+          ),
         ],
       );
     } else if (whitePlayerUsername == "") {
       roomMatchStatus = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Black: $blackPlayerUsername ($blackPlayerElo)"),
-          const SizedBox(
-            height: 5,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                  width: 10.0,
+                  height: 10.0,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  )),
+              const Text(
+                " Waiting for white player...",
+                style: TextStyle(
+                  fontStyle: FontStyle.italic,
+                  color: Colors.grey,
+                ),
+              )
+            ],
           ),
-          const Text("Waiting for white player...")
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                  width: 10.0,
+                  height: 10.0,
+                  decoration: BoxDecoration(
+                    color: Colors.black,
+                    shape: BoxShape.circle,
+                  )),
+              Text(" $blackPlayerUsername ($blackPlayerElo)"),
+            ],
+          ),
         ],
       );
     } else {
       roomMatchStatus = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("White: $whitePlayerUsername ($whitePlayerElo)"),
-          const SizedBox(
-            height: 5,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                  width: 10.0,
+                  height: 10.0,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  )),
+              Text(" $whitePlayerUsername ($whitePlayerElo)"),
+            ],
           ),
-          const Text("Waiting for black player...")
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                  width: 10.0,
+                  height: 10.0,
+                  decoration: BoxDecoration(
+                    color: Colors.black,
+                    shape: BoxShape.circle,
+                  )),
+              const Text(
+                " Waiting for black player...",
+                style: TextStyle(
+                  fontStyle: FontStyle.italic,
+                  color: Colors.grey,
+                ),
+              )
+            ],
+          ),
         ],
       );
     }
@@ -299,8 +373,16 @@ class _HomePageState extends State<HomePage> {
                           height: 10,
                         ),
                         Container(
+                          alignment: Alignment.center,
                           width: double.infinity,
-                          color: Colors.red,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: room["status"] == "waiting"
+                                ? Color(0xffD6D9E7)
+                                : Color(0xff777777),
+                            borderRadius:
+                                BorderRadius.circular(12), // Add this line
+                          ),
                           child: GestureDetector(
                             onTap: () async {
                               try {
@@ -324,9 +406,9 @@ class _HomePageState extends State<HomePage> {
                             },
                             child: const Text(
                               textAlign: TextAlign.center,
-                              "Join",
+                              "Join Room",
                               style: TextStyle(
-                                  color: Colors.white,
+                                  color: Colors.black87,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 17),
                             ),

@@ -77,18 +77,27 @@ class _GameScreenState extends State<GameScreen> {
                             }
                           : () async {
                               Navigator.pop(context);
-                              Map<String, dynamic> myOpponent = await FirebaseFirestoreManager().getUserByUid(FirebaseAuth.instance.currentUser!.uid == room.whitePlayerUid ? room.blackPlayerUid : room.whitePlayerUid);
+                              Map<String, dynamic> myOpponent =
+                                  await FirebaseFirestoreManager().getUserByUid(
+                                      FirebaseAuth.instance.currentUser!.uid ==
+                                              room.whitePlayerUid
+                                          ? room.blackPlayerUid
+                                          : room.whitePlayerUid);
                               await FirebaseFirestore.instance
                                   .collection("rooms")
                                   .doc(room.roomId)
-                                  .update({
-                                "gameConditions": {
-                                  'resign': true,
-                                  
+                                  .update(
+                                {
+                                  "gameConditions": {
+                                    'resign': true,
+                                  },
+                                  "turn":
+                                      FirebaseAuth.instance.currentUser!.uid ==
+                                              room.whitePlayerUid
+                                          ? "White"
+                                          : "Black",
+                                  "roomType": myOpponent["profileImagesUrl"]
                                 },
-                                "turn" : FirebaseAuth.instance.currentUser!.uid == room.whitePlayerUid ? "White" : "Black",
-                                "roomType" : myOpponent["profileImagesUrl"]
-                              },
                               );
                             },
                       child: Text('Yes'),
