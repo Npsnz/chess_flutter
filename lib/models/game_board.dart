@@ -21,9 +21,10 @@ import 'package:flutter/material.dart';
 
 class GameBoard extends StatefulWidget {
   final bool isWhitePlayer;
+  String playerImgUrl2;
   Room room;
 
-  GameBoard({super.key, required this.isWhitePlayer, required this.room});
+  GameBoard({super.key, required this.isWhitePlayer, required this.room, required this.playerImgUrl2});
 
   @override
   State<GameBoard> createState() => _GameBoardState();
@@ -200,8 +201,11 @@ class _GameBoardState extends State<GameBoard> {
         elo = 100;
 
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
-        FirebaseFirestoreManager()
-            .updateElo("have winner", winnerUid, currentUid);
+        if (isGameEnd == false) {
+          isGameEnd = true;
+          FirebaseFirestoreManager()
+              .updateElo("have winner", winnerUid, currentUid);
+        }
 
         playNotifySound();
         showDialog(
@@ -280,8 +284,11 @@ class _GameBoardState extends State<GameBoard> {
         String winnerUid =
             !isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
-        FirebaseFirestoreManager().updateElo("Draw", winnerUid, currentUid);
-        UserSessionManager.deleteRoom(room.roomId);
+        if (isGameEnd == false) {
+          isGameEnd = true;
+          FirebaseFirestoreManager().updateElo("Draw", winnerUid, currentUid);
+        }
+
         playNotifySound();
         showDialog(
             context: context,
@@ -314,20 +321,13 @@ class _GameBoardState extends State<GameBoard> {
                         ),
                         const SizedBox(height: 10.0),
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Image.asset(
-                              'assets/images/Aron.png', // Path to your winner image
-                              width: 100.0, // Set the width
-                              height: 100.0, // Set the height
-                            ),
+                            CustomProfileImage(image: Image.network(UserSessionManager.user.profileImagesUrl)),
                             const SizedBox(
                               width: 10.0,
                             ),
-                            Image.asset(
-                              'assets/images/Aron.png', // Path to your winner image
-                              width: 100.0, // Set the width
-                              height: 100.0, // Set the height
-                            ),
+                           CustomProfileImage(image: Image.network(widget.playerImgUrl2)),
                           ],
                         ),
                       ],
@@ -340,6 +340,10 @@ class _GameBoardState extends State<GameBoard> {
                             Navigator.pushReplacementNamed(
                                 context, HomeScreen.routeName);
                           },
+                          style: TextButton.styleFrom(
+                            backgroundColor: const Color(
+                                0xff485061), // This is the background color of the button
+                          ),
                           child: const DefaultTextStyle(
                             style: TextStyle(
                               fontSize: 18.0, // Set the font size
@@ -350,15 +354,13 @@ class _GameBoardState extends State<GameBoard> {
                             ),
                             child: Text('Exit'),
                           ),
-                          style: TextButton.styleFrom(
-                            backgroundColor: const Color(
-                                0xff485061), // This is the background color of the button
-                          ),
                         ),
                       ),
                     ],
                   ),
                 ));
+        UserSessionManager.deleteRoom(room.roomId);
+        return;
       }
       print(room);
       print(room.gameConditions);
@@ -858,7 +860,22 @@ class _GameBoardState extends State<GameBoard> {
         "roomType": UserSessionManager.user.profileImagesUrl
       });
       return;
-    } else if (isStatement(!isWhiteTurn)) gameConditionList[1] = true;
+    } else if (isStatement(!isWhiteTurn)) {
+      gameConditionList[1] = true;
+       FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
+        "gameConditions": {
+          'checkmate': gameConditionList[0],
+          'stalemate': gameConditionList[1],
+          'check': gameConditionList[2],
+          'capture': gameConditionList[3],
+          'castling': gameConditionList[4],
+          'promotion': gameConditionList[5],
+          'resign': false,
+        },
+        "roomType": UserSessionManager.user.profileImagesUrl
+      });
+      return;
+    }
 
     changeTurn();
   }
