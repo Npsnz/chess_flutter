@@ -87,6 +87,7 @@ class _GameBoardState extends State<GameBoard> {
   List<dynamic> gameConditionList = [false, false, false, false, false, false];
 
   final player = AudioPlayer();
+  bool isGameEnd = false;
 
   @override
   void initState() {
@@ -104,13 +105,15 @@ class _GameBoardState extends State<GameBoard> {
       if (room.gameConditions["resign"]) {
         playNotifySound();
         String winnerUid;
-        winnerUid = room.turn == "White"
-            ? room.blackPlayerUid
-            : room.whitePlayerUid;
+        winnerUid =
+            room.turn == "White" ? room.blackPlayerUid : room.whitePlayerUid;
 
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
-        FirebaseFirestoreManager()
+        if(isGameEnd == false) {
+          isGameEnd = true;
+          FirebaseFirestoreManager()
             .updateElo("have winner", winnerUid, currentUid);
+        }
         showDialog(
             context: context,
             builder: (context) => SizedBox(
