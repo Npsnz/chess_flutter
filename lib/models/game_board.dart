@@ -67,6 +67,8 @@ class _GameBoardState extends State<GameBoard> {
 
   int score = 0;
 
+  List<dynamic> gameConditionList = [false, false];
+
   @override
   void initState() {
     super.initState();
@@ -104,6 +106,29 @@ class _GameBoardState extends State<GameBoard> {
 
       setState(() {
         isWhiteTurn = room.turn == room.whitePlayerUid;
+        if (room.gameCondition[0]) {
+          showDialog(
+              context: context,
+              builder: (context) => AlertDialog(
+                    title: const Text('CHECK MATE!'),
+                    actions: [
+                      // play again button
+                      TextButton(
+                          onPressed: resetGame, child: Text('Play Again')),
+                    ],
+                  ));
+        } else if (room.gameCondition[1]) {
+          showDialog(
+              context: context,
+              builder: (context) => AlertDialog(
+                    title: const Text('STATEMENT!'),
+                    actions: [
+                      // play again button
+                      TextButton(
+                          onPressed: resetGame, child: Text('Play Again')),
+                    ],
+                  ));
+        }
       });
     });
   }
@@ -503,27 +528,8 @@ class _GameBoardState extends State<GameBoard> {
     });
 
     // check if it's check mate
-    if (isCheckMate(!isWhiteTurn)) {
-      showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-                title: const Text('CHECK MATE!'),
-                actions: [
-                  // play again button
-                  TextButton(onPressed: resetGame, child: Text('Play Again')),
-                ],
-              ));
-    } else if (isStatement(!isWhiteTurn)) {
-      showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-                title: const Text('STATEMENT!'),
-                actions: [
-                  // play again button
-                  TextButton(onPressed: resetGame, child: Text('Play Again')),
-                ],
-              ));
-    }
+    if (isCheckMate(!isWhiteTurn)) gameConditionList[0] = true;
+    if (isStatement(!isWhiteTurn)) gameConditionList[1] = true;
     FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
       "board": hashBoardToString(board),
       "recentPosition": [
@@ -532,7 +538,7 @@ class _GameBoardState extends State<GameBoard> {
         recentEndPosition[0],
         recentEndPosition[1]
       ],
-      "gameCondition": [false, false],
+      "gameCondition": gameConditionList,
     });
     changeTurn();
   }
