@@ -63,9 +63,9 @@ class _GameBoardState extends State<GameBoard> {
 
   List<int> recentStartPosition = [-1, -1];
   List<int> recentEndPosition = [-1, -1];
+  List<int> kingCheckedPosition = [-1, -1];
 
-  Pawn? lastDoubleMovedPawn;
-  Pawn? newLastDoubleMovedPawn;
+  List<int> lastDoubleMovedPawn = [-1, -1];
 
   int score = 0;
 
@@ -112,6 +112,7 @@ class _GameBoardState extends State<GameBoard> {
       setState(() {
         isWhiteTurn = room.turn == room.whitePlayerUid;
         if (room.gameConditions['checkmate']) {
+          UserSessionManager.deleteRoom(room.roomId);
           showDialog(
               context: context,
               builder: (context) => AlertDialog(
@@ -128,8 +129,8 @@ class _GameBoardState extends State<GameBoard> {
                           child: Text('Exit')),
                     ],
                   ));
-          UserSessionManager.deleteRoom(room.roomId);
         } else if (room.gameConditions['stalemate']) {
+          UserSessionManager.deleteRoom(room.roomId);
           showDialog(
               context: context,
               builder: (context) => AlertDialog(
@@ -394,6 +395,7 @@ class _GameBoardState extends State<GameBoard> {
             board[7][7]!.hasMoved == false &&
             board[7][5] == null &&
             board[7][6] == null &&
+            piece.hasMoved == false &&
             !isSquareUnderAttack(7, 4, true)) {
           candidateMoves.add([7, 6]);
         }
@@ -404,6 +406,7 @@ class _GameBoardState extends State<GameBoard> {
             board[7][1] == null &&
             board[7][2] == null &&
             board[7][3] == null &&
+            piece.hasMoved == false &&
             !isSquareUnderAttack(7, 4, true)) {
           candidateMoves.add([7, 2]);
         }
@@ -414,6 +417,7 @@ class _GameBoardState extends State<GameBoard> {
             board[0][7]!.hasMoved == false &&
             board[0][5] == null &&
             board[0][6] == null &&
+            piece.hasMoved == false &&
             !isSquareUnderAttack(0, 4, true)) {
           candidateMoves.add([0, 6]);
         }
@@ -424,6 +428,7 @@ class _GameBoardState extends State<GameBoard> {
             board[0][1] == null &&
             board[0][2] == null &&
             board[0][3] == null &&
+            piece.hasMoved == false &&
             !isSquareUnderAttack(0, 4, true)) {
           candidateMoves.add([0, 2]);
         }
@@ -498,11 +503,10 @@ class _GameBoardState extends State<GameBoard> {
           board[selectedRow][3] = rook;
         }
       }
-      selectedPiece!.hasMoved = true;
     } else if (selectedPiece!.type == ChessPieceType.pawn) {
+      lastDoubleMovedPawn = [-1, -1];
       if ((newRow - selectedRow).abs() == 2) {
-        (selectedPiece as Pawn).setJustDoubleMoved(true);
-        newLastDoubleMovedPawn = selectedPiece as Pawn;
+        lastDoubleMovedPawn = [newRow, newCol];
       } else if ((newRow - selectedRow).abs() == 1 &&
           newCol != selectedCol &&
           board[newRow][newCol] == null) {
@@ -531,9 +535,16 @@ class _GameBoardState extends State<GameBoard> {
     // see if any kings are under attack
     if (isKingInCheck(!isWhiteTurn)) {
       checkStatus = true;
+      gameConditionList[2] = true;
+      kingCheckedPosition =
+          !isWhiteTurn ? whiteKingPosition : blackKingPosition;
     } else {
       checkStatus = false;
+      gameConditionList[2] = false;
     }
+
+    selectedPiece!.hasMoved = true;
+    print('select markkkkkk : ${selectedPiece!.hasMoved}');
 
     // clear selection
     setState(() {
@@ -547,47 +558,51 @@ class _GameBoardState extends State<GameBoard> {
     if (isCheckMate(!isWhiteTurn))
       gameConditionList[0] = true;
     else if (isStatement(!isWhiteTurn)) gameConditionList[1] = true;
-    FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
-      "board": hashBoardToString(board),
-      "gamePositions": {
-        'recentPosition': [
-          recentStartPosition[0],
-          recentStartPosition[1],
-          recentEndPosition[0],
-          recentEndPosition[1]
-        ],
-        'checkPosition': [-1, -1],
-      },
-      "gameConditions": {
-        'checkmate': gameConditionList[0],
-        'stalemate': gameConditionList[1],
-        'check': gameConditionList[2],
-      },
-    });
+
     changeTurn();
   }
 
   // change turns
   void changeTurn() {
-    // Reset justDoubleMoved for the last pawn that moved two squares forward
-    if (lastDoubleMovedPawn != null &&
-        lastDoubleMovedPawn!.type == ChessPieceType.pawn) {
-      (lastDoubleMovedPawn as Pawn).setJustDoubleMoved(false);
-    }
-
-    // Replace lastDoubleMovedPawn with newLastDoubleMovedPawn
-    lastDoubleMovedPawn = newLastDoubleMovedPawn;
-    newLastDoubleMovedPawn = null;
-
     // Change turns
     if (room.turn == room.whitePlayerUid) {
       room.turn = room.blackPlayerUid;
       FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
+        "board": hashBoardToString(board, lastDoubleMovedPawn),
+        "gamePositions": {
+          'recentPosition': [
+            recentStartPosition[0],
+            recentStartPosition[1],
+            recentEndPosition[0],
+            recentEndPosition[1]
+          ],
+          'checkPosition': kingCheckedPosition,
+        },
+        "gameConditions": {
+          'checkmate': gameConditionList[0],
+          'stalemate': gameConditionList[1],
+          'check': gameConditionList[2],
+        },
         "turn": room.blackPlayerUid,
       });
     } else {
       room.turn = room.whitePlayerUid;
       FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
+        "board": hashBoardToString(board, lastDoubleMovedPawn),
+        "gamePositions": {
+          'recentPosition': [
+            recentStartPosition[0],
+            recentStartPosition[1],
+            recentEndPosition[0],
+            recentEndPosition[1]
+          ],
+          'checkPosition': kingCheckedPosition,
+        },
+        "gameConditions": {
+          'checkmate': gameConditionList[0],
+          'stalemate': gameConditionList[1],
+          'check': gameConditionList[2],
+        },
         "turn": room.whitePlayerUid,
       });
     }
@@ -880,12 +895,9 @@ class _GameBoardState extends State<GameBoard> {
             }
 
             // get the position of the king
-            List<int> kingCheckedPosition =
-                isWhiteTurn ? whiteKingPosition : blackKingPosition;
-
-            bool isKingCheckSquare = checkStatus &&
-                (row == kingCheckedPosition[0] &&
-                    col == kingCheckedPosition[1]);
+            bool isKingCheckSquare = room.gameConditions['check'] &&
+                (row == room.gamePositions['checkPosition'][0] &&
+                    col == room.gamePositions['checkPosition'][1]);
 
             return Square(
               isWhite: isWhite(index),
