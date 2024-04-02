@@ -582,7 +582,6 @@ class _FriendPageState extends State<FriendPage> {
         ),
       );
     }
-    print(UserSessionManager.user.friendRequestsSent);
     if (requestedFriendUids.contains(uid)) {
       return TextButton(
         onPressed: null,
@@ -637,13 +636,13 @@ class _MessagesPageState extends State<MessagesPage> {
         .collection("messageList")
         .snapshots()
         .listen((event) {
-      fetchData();
       setState(() {});
     });
   }
 
   Future<void> fetchData() async {
-    messageList = [];
+    messageList.clear();
+    userInfoList.clear();
     var messages = await FirebaseFirestore.instance
         .collection("messages")
         .doc(FirebaseAuth.instance.currentUser?.uid)
@@ -874,6 +873,25 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  String profileImageUrl = UserSessionManager.user.profileImagesUrl;
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    FirebaseFirestore.instance
+        .collection("users")
+        .doc(FirebaseAuth.instance.currentUser?.uid)
+        .snapshots()
+        .listen((event) {
+      if (event.data()!["profileImagesUrl"] !=
+          profileImageUrl) {
+        setState(() {
+          profileImageUrl = event.data()!["profileImagesUrl"];
+        });
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -924,7 +942,7 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         CustomProfileImage(
-            image: Image.network(UserSessionManager.user.profileImagesUrl)),
+            image: Image.network(profileImageUrl),),
         const SizedBox(
           width: 10,
         ),

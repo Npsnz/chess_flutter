@@ -18,7 +18,7 @@ class FirebaseFirestoreManager {
 
   Future<List<Map<String, dynamic>>> getRoomByRoomId(String roomId) async{
     final data = await _firestore.collection("rooms").where("roomId", isGreaterThanOrEqualTo: roomId).where(
-      "type", isEqualTo: "public"
+      "roomType", isEqualTo: "public"
     ).get();
     return data.docs.map((doc) => doc.data()).toList();
   }
