@@ -67,7 +67,7 @@ class _GameBoardState extends State<GameBoard> {
 
   int score = 0;
 
-  List<dynamic> gameConditionList = [false, false];
+  List<dynamic> gameConditionList = [false, false, false];
 
   @override
   void initState() {
@@ -82,7 +82,7 @@ class _GameBoardState extends State<GameBoard> {
         .snapshots()
         .listen((event) {
       room = Room.fromMap(event.data()!);
-      print(room.gameCondition);
+      print(room.gameConditions);
       print(room.turn);
       board = hashBoardFromStrings(room.board);
       score = 0;
@@ -108,7 +108,7 @@ class _GameBoardState extends State<GameBoard> {
 
       setState(() {
         isWhiteTurn = room.turn == room.whitePlayerUid;
-        if (room.gameCondition[0]) {
+        if (room.gameConditions['checkmate']) {
           showDialog(
               context: context,
               builder: (context) => AlertDialog(
@@ -123,7 +123,7 @@ class _GameBoardState extends State<GameBoard> {
                           child: Text('Exit')),
                     ],
                   ));
-        } else if (room.gameCondition[1]) {
+        } else if (room.gameConditions['stalemate']) {
           showDialog(
               context: context,
               builder: (context) => AlertDialog(
@@ -541,13 +541,20 @@ class _GameBoardState extends State<GameBoard> {
     else if (isStatement(!isWhiteTurn)) gameConditionList[1] = true;
     FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
       "board": hashBoardToString(board),
-      "recentPosition": [
-        recentStartPosition[0],
-        recentStartPosition[1],
-        recentEndPosition[0],
-        recentEndPosition[1]
-      ],
-      "gameCondition": gameConditionList,
+      "gamePositions": {
+        'recentPosition': [
+          recentStartPosition[0],
+          recentStartPosition[1],
+          recentEndPosition[0],
+          recentEndPosition[1]
+        ],
+        'checkPosition': [-1, -1],
+      },
+      "gameConditions": {
+        'checkmate': gameConditionList[0],
+        'stalemate': gameConditionList[1],
+        'check': gameConditionList[2],
+      },
     });
     changeTurn();
   }
@@ -877,10 +884,10 @@ class _GameBoardState extends State<GameBoard> {
               piece: board[row][col],
               isSelected: isSelected,
               isValidMove: isValidMove,
-              wasLastMove: (room.recentPosition[0] == row &&
-                      room.recentPosition[1] == col) ||
-                  (room.recentPosition[2] == row &&
-                      room.recentPosition[3] == col),
+              wasLastMove: (room.gamePositions['recentPosition'][0] == row &&
+                      room.gamePositions['recentPosition'][1] == col) ||
+                  (room.gamePositions['recentPosition'][2] == row &&
+                      room.gamePositions['recentPosition'][3] == col),
               isKingInCheck: isKingCheckSquare,
               haveCapturePiece: haveCapturePiece,
               rotateImage: !widget.isWhitePlayer,
