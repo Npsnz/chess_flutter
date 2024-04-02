@@ -3,6 +3,8 @@ import 'package:chess_flutter/models/chess_piece.dart';
 import 'package:chess_flutter/models/room.dart';
 import 'package:chess_flutter/models/square.dart';
 import 'package:chess_flutter/provider/game_provider.dart';
+import 'package:chess_flutter/screens/home_screen.dart';
+import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/method/hash_board.dart';
 import 'package:chess_flutter/services/method/initializeBoard.dart';
 import 'package:chess_flutter/services/style/seperate_square_method.dart';
@@ -82,6 +84,7 @@ class _GameBoardState extends State<GameBoard> {
         .snapshots()
         .listen((event) {
       room = Room.fromMap(event.data()!);
+      print(room);
       print(room.gameConditions);
       print(room.turn);
       board = hashBoardFromStrings(room.board);
@@ -119,10 +122,13 @@ class _GameBoardState extends State<GameBoard> {
                       TextButton(
                           onPressed: () {
                             Navigator.pop(context);
+                            Navigator.pushReplacementNamed(
+                                context, HomeScreen.routeName);
                           },
                           child: Text('Exit')),
                     ],
                   ));
+          UserSessionManager.deleteRoom(room.roomId);
         } else if (room.gameConditions['stalemate']) {
           showDialog(
               context: context,
@@ -132,6 +138,8 @@ class _GameBoardState extends State<GameBoard> {
                       TextButton(
                           onPressed: () {
                             Navigator.pop(context);
+                            Navigator.pushReplacementNamed(
+                                context, HomeScreen.routeName);
                           },
                           child: Text('Exit')),
                     ],
