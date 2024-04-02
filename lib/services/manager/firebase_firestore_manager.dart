@@ -69,7 +69,6 @@ class FirebaseFirestoreManager {
 
   Future<void> updateElo(
       String gameResult, String winnerUid, String currentUid) async {
-    if(winnerUid == currentUid)
     if (gameResult == 'Draw') {
       await _firestore.collection("users").doc(currentUid).update({
         "totalGamesPlayed": FieldValue.increment(1),
