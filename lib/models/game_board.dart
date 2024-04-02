@@ -830,7 +830,13 @@ class _GameBoardState extends State<GameBoard> {
       gameConditionList[0] = true;
       FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
         "gameConditions": {
-          'checkmate': true,
+          'checkmate': gameConditionList[0],
+          'stalemate': gameConditionList[1],
+          'check': gameConditionList[2],
+          'capture': gameConditionList[3],
+          'castling': gameConditionList[4],
+          'promotion': gameConditionList[5],
+          'resign': false,
         },
         "roomType": UserSessionManager.user.profileImagesUrl
       });
