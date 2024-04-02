@@ -227,111 +227,118 @@ class _HomePageState extends State<HomePage> {
     Widget roomMatchStatus;
     if (room["status"] != "waiting") {
       roomMatchStatus = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text("White: $whitePlayerUsername ($whitePlayerElo)"),
-          
+          const Text(
+            "vs",
+            style: TextStyle(color: Color.fromARGB(255, 233, 111, 102)),
+          ),
           Text("Black: $blackPlayerUsername ($blackPlayerElo)"),
         ],
       );
+    } else if (whitePlayerUsername == "") {
+      roomMatchStatus = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text("Black: $blackPlayerUsername ($blackPlayerElo)"),
+          const SizedBox(
+            height: 5,
+          ),
+          const Text("Waiting for white player...")
+        ],
+      );
     } else {
-      roomMatchStatus = const Text("Playing");
+      roomMatchStatus = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text("White: $whitePlayerUsername ($whitePlayerElo)"),
+          const SizedBox(
+            height: 5,
+          ),
+          const Text("Waiting for black player...")
+        ],
+      );
     }
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Image.asset(
-              "assets/images/w_default_chessboard.png",
-              scale: 3.75,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 15.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        "${room["roomName"]}",
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const Text(" (classic)",
-                          style: TextStyle(fontSize: 15, color: Colors.white)),
-                    ],
-                  ),
-                  const SizedBox(
-                    height: 10,
-                  ),
-                  roomMatchStatus,
-                  const SizedBox(
-                    height: 10,
-                  ),
-                  Row(
-                    children: [
-                      TextButton(
-                        onPressed: () async {
-                          try {
-                            await UserSessionManager.joinRoom(room["roomId"]);
-                            room = await FirebaseFirestoreManager()
-                                .fetchRoomData(room);
-                            if (mounted) {
-                              Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) => GameScreen(
-                                          room: Room.fromMap(room))));
-                            }
-                          } catch (e) {
-                            if (mounted) {
-                              showSnackBar(context, "Room is not available.");
-                            }
-                          }
-                        },
-                        style: const ButtonStyle(
-                            backgroundColor:
-                                MaterialStatePropertyAll(Color(0xffD6D9E7)),
-                            minimumSize: MaterialStatePropertyAll(Size(0, 0))),
-                        child: const Padding(
-                          padding: EdgeInsets.fromLTRB(10, 0, 10, 0),
-                          child: Text(
-                            "Join",
-                            style: TextStyle(
-                                color: Colors.black,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 17),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(
-                        width: 10,
-                      ),
-                      TextButton(
-                        onPressed: () {},
-                        style: const ButtonStyle(
-                            backgroundColor:
-                                MaterialStatePropertyAll(Color(0xffD6D9E7)),
-                            minimumSize: MaterialStatePropertyAll(Size(0, 0))),
-                        child: const Padding(
-                          padding: EdgeInsets.fromLTRB(5, 0, 5, 0),
-                          child: Text(
-                            "Watch",
-                            style: TextStyle(
-                                color: Colors.black,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 17),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+        IntrinsicHeight(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Image.asset(
+                "assets/images/w_default_chessboard.png",
+                scale: 3.75,
               ),
-            )
-          ],
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 15.0),
+                  child: IntrinsicWidth(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              "${room["roomName"]}",
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const Text(" (classic)",
+                                style: TextStyle(
+                                    fontSize: 15, color: Colors.white)),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 10,
+                        ),
+                        roomMatchStatus,
+                        const SizedBox(
+                          height: 10,
+                        ),
+                        Container(
+                          width: double.infinity,
+                          color: Colors.red,
+                          child: GestureDetector(
+                            onTap: () async {
+                              try {
+                                await UserSessionManager.joinRoom(
+                                    room["roomId"]);
+                                room = await FirebaseFirestoreManager()
+                                    .fetchRoomData(room);
+                                if (mounted) {
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) => GameScreen(
+                                              room: Room.fromMap(room))));
+                                }
+                              } catch (e) {
+                                if (mounted) {
+                                  showSnackBar(
+                                      context, "Room is not available.");
+                                }
+                              }
+                            },
+                            child: const Text(
+                              textAlign: TextAlign.center,
+                              "Join",
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 17),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              )
+            ],
+          ),
         ),
         const Divider()
       ],
