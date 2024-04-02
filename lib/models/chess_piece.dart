@@ -4,7 +4,7 @@ abstract class ChessPiece {
   final String imagePath;
   final int point;
 
-  bool wasMoved = false;
+  bool wasMoved;
 
   bool get hasMoved => wasMoved;
 
@@ -20,6 +20,7 @@ abstract class ChessPiece {
     required this.isWhite,
     required this.imagePath,
     required this.point,
+    this.wasMoved = false,
   });
 }
 
@@ -151,8 +152,7 @@ class Pawn extends ChessPiece {
   String toString() {
     // TODO: implement toString
     String str = isWhite ? 'wP' : 'bP';
-    str += hasMoved ? 'm' : 'n';
-    str += justDoubleMoved ? 't' : 'f';
+    str += hasMoved ? 'mf' : 'nf';
     return str;
   }
 }
