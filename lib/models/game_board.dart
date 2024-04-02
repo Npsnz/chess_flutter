@@ -193,8 +193,11 @@ class _GameBoardState extends State<GameBoard> {
         elo = 100;
 
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
-        FirebaseFirestoreManager()
+        if(isGameEnd == false) {
+          isGameEnd = true;
+          FirebaseFirestoreManager()
             .updateElo("have winner", winnerUid, currentUid);
+        }
 
         playNotifySound();
         showDialog(
