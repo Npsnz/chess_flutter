@@ -103,7 +103,14 @@ class _GameBoardState extends State<GameBoard> {
       room = Room.fromMap(event.data()!);
       if (room.gameConditions["resign"]) {
         playNotifySound();
+        String winnerUid;
+        winnerUid = room.turn == "White"
+            ? room.blackPlayerUid
+            : room.whitePlayerUid;
 
+        String currentUid = FirebaseAuth.instance.currentUser!.uid;
+        FirebaseFirestoreManager()
+            .updateElo("have winner", winnerUid, currentUid);
         showDialog(
             context: context,
             builder: (context) => SizedBox(
