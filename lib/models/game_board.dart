@@ -860,31 +860,65 @@ class _GameBoardState extends State<GameBoard> {
         context: context,
         builder: (BuildContext context) {
           return SimpleDialog(
-            title: const Text('Select a piece'),
+            title: const Text('Choose a piece'),
             children: <Widget>[
-              SimpleDialogOption(
-                onPressed: () {
-                  Navigator.pop(context, Rook(isWhite: isWhite));
-                },
-                child: const Text('Rook'),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  SimpleDialogOption(
+                    onPressed: () {
+                      Navigator.pop(context, Queen(isWhite: isWhite));
+                    },
+                    child: Image.asset(
+                      isWhite
+                          ? 'assets/images/w_queen.png'
+                          : 'assets/images/b_queen.png',
+                      width: 50.0,
+                      height: 50.0,
+                    ),
+                  ),
+                  SimpleDialogOption(
+                    onPressed: () {
+                      Navigator.pop(context, Rook(isWhite: isWhite));
+                    },
+                    child: Image.asset(
+                      isWhite
+                          ? 'assets/images/w_rook.png'
+                          : 'assets/images/b_rook.png',
+                      width: 50.0,
+                      height: 50.0,
+                    ),
+                  ),
+                ],
               ),
-              SimpleDialogOption(
-                onPressed: () {
-                  Navigator.pop(context, Bishop(isWhite: isWhite));
-                },
-                child: const Text('Bishop'),
-              ),
-              SimpleDialogOption(
-                onPressed: () {
-                  Navigator.pop(context, Knight(isWhite: isWhite));
-                },
-                child: const Text('Knight'),
-              ),
-              SimpleDialogOption(
-                onPressed: () {
-                  Navigator.pop(context, Queen(isWhite: isWhite));
-                },
-                child: const Text('Queen'),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  SimpleDialogOption(
+                    onPressed: () {
+                      Navigator.pop(context, Bishop(isWhite: isWhite));
+                    },
+                    child: Image.asset(
+                      isWhite
+                          ? 'assets/images/w_bishop.png'
+                          : 'assets/images/b_bishop.png',
+                      width: 50.0,
+                      height: 50.0,
+                    ),
+                  ),
+                  SimpleDialogOption(
+                    onPressed: () {
+                      Navigator.pop(context, Knight(isWhite: isWhite));
+                    },
+                    child: Image.asset(
+                      isWhite
+                          ? 'assets/images/w_knight.png'
+                          : 'assets/images/b_knight.png',
+                      width: 50.0,
+                      height: 50.0,
+                    ),
+                  ),
+                ],
               ),
             ],
           );
