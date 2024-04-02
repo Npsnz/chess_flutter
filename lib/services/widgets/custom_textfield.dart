@@ -8,7 +8,7 @@ class CustomTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final bool isObscure;
   final bool allowSpace;
-  final int maxLegnth;
+  final int? maxLegnth;
 
   const CustomTextField(
       {super.key,
@@ -18,7 +18,7 @@ class CustomTextField extends StatelessWidget {
       this.validator,
       this.isObscure = false,
       this.allowSpace = false,
-      this.maxLegnth = 20});
+      this.maxLegnth});
 
   @override
   Widget build(BuildContext context) {

@@ -1,4 +1,3 @@
-
 import 'package:chess_flutter/screens/home_screen.dart';
 import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
@@ -41,20 +40,22 @@ class _SetUsernameScreenState extends State<SetUsernameScreen> {
 
     // Call your function that checks if the username exists in the database
     await checkIfUsernameExists(username);
+    setState(() {
+      _isSearching = false;
+      if (_usernameController.text.isNotEmpty &&
+          !_isSearching &&
+          usernameExists) {
+        showSnackBar(context, "username already exists");
+      } else if (!usernameExists) {
+        ScaffoldMessenger.of(context).clearSnackBars();
+      }
+    });
   }
 
   Future<void> checkIfUsernameExists(String username) async {
     // This is a placeholder for your actual database check
     // Replace this with your actual database check function
     usernameExists = await FirebaseFirestoreManager().usernameExists(username);
-    // Set _isSearching to false and rebuild the widget
-    setState(() {
-      _isSearching = false;
-      usernameExists;
-      if(usernameExists && !_isSearching){
-        showSnackBar(context, "Username already exists");
-      }
-    });
   }
 
   @override
@@ -80,7 +81,10 @@ class _SetUsernameScreenState extends State<SetUsernameScreen> {
                   alignment: Alignment.centerRight,
                   children: [
                     CustomTextField(
-                        controller: _usernameController, hintText: "username"),
+                      controller: _usernameController,
+                      hintText: "username",
+                      maxLegnth: 10,
+                    ),
                     if (_isSearching)
                       const Padding(
                         padding: EdgeInsets.fromLTRB(0, 0, 15, 20),
@@ -116,6 +120,8 @@ class _SetUsernameScreenState extends State<SetUsernameScreen> {
             CustomButton(
               onTap: () {
                 UserSessionManager.changeUsername(_usernameController.text);
+                _usernameController.clear();
+                ScaffoldMessenger.of(context).clearSnackBars();
                 Navigator.pushReplacementNamed(context, HomeScreen.routeName);
               },
               text: "Let's Play",

@@ -85,6 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
         currentIndex: indexBottomNav,
         onTap: (value) => setState(() {
+          ScaffoldMessenger.of(context).clearSnackBars();
           indexBottomNav = value;
           if (indexBottomNav == 2) {
             FirebaseFirestore.instance
@@ -159,10 +160,10 @@ class _HomePageState extends State<HomePage> {
             builder: (context, isSearching, child) {
               if (isSearching) {
                 return Expanded(
-                  child: ListView(
-                padding: EdgeInsets.zero,
-                children: const [Center(child: CircularProgressIndicator())],
-              ));
+                    child: ListView(
+                  padding: EdgeInsets.zero,
+                  children: const [Center(child: CircularProgressIndicator())],
+                ));
               }
               if (searchRoomIdBar.roomIdController.text.isEmpty) {
                 return FutureBuilder(
@@ -543,10 +544,12 @@ class _FriendPageState extends State<FriendPage> {
             actionButton(type, uid),
             if (type == "friend")
               IconButton(
-                  onPressed: () async {
-                    if (type == "friend") {
-                      await UserSessionManager.removeFriend(uid);
-                    }
+                  onPressed: () {
+                    showDialog(
+                        context: context,
+                        builder: (context) => ConfirmDeleteFriendAlertDialog(
+                              uid: uid,
+                            ));
                   },
                   icon: const Icon(Icons.delete))
           ],
@@ -684,8 +687,8 @@ class _MessagesPageState extends State<MessagesPage> {
                       height: 20,
                     ),
                     (messageList.isEmpty)
-                        ? const Text("No messages found.") :
-                    messageListColumn()
+                        ? const Text("No messages found.")
+                        : messageListColumn()
                   ]),
                 );
               } else {
@@ -889,29 +892,28 @@ class _SettingsPageState extends State<SettingsPage> {
                 height: 10,
               ),
               statisticSection(),
-              
             ],
           ),
           TextButton(
-                onPressed: () {
-                  showDialog(
-                      context: context,
-                      builder: (context) => const ConfirmLogoutAlertDialog());
-                },
-                style: ButtonStyle(
-                    backgroundColor:
-                        const MaterialStatePropertyAll(Color(0xffD6D9E7)),
-                    shape: MaterialStatePropertyAll(RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14))),
-                    minimumSize: const MaterialStatePropertyAll(Size(500, 45))),
-                child: const Text(
-                  "Logout",
-                  style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black),
-                ),
-              )
+            onPressed: () {
+              showDialog(
+                  context: context,
+                  builder: (context) => const ConfirmLogoutAlertDialog());
+            },
+            style: ButtonStyle(
+                backgroundColor:
+                    const MaterialStatePropertyAll(Color(0xffD6D9E7)),
+                shape: MaterialStatePropertyAll(RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14))),
+                minimumSize: const MaterialStatePropertyAll(Size(500, 45))),
+            child: const Text(
+              "Logout",
+              style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black),
+            ),
+          )
         ],
       ),
     );
@@ -960,73 +962,7 @@ class _SettingsPageState extends State<SettingsPage> {
           onPressed: () {
             showDialog(
               context: context,
-              builder: (context) => AlertDialog(
-                content: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    GestureDetector(
-                      child: Stack(
-                        children: [
-                          CustomProfileImage(
-                              image: Image.network(
-                                  UserSessionManager.user.profileImagesUrl)),
-                          const Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: Icon(
-                              Icons.add_a_photo,
-                            ),
-                          )
-                        ],
-                      ),
-                      onTap: () async {
-                        ImagePicker imagePicker = ImagePicker();
-                        XFile? file = await imagePicker.pickImage(
-                            source: ImageSource.gallery);
-                        if (file == null) return;
-                        String uniqueFileName =
-                            DateTime.now().millisecondsSinceEpoch.toString();
-                        try {
-                          String imageUrl =
-                              await FirebaseStorageManager.uploadFile(
-                                  "images/profile-images",
-                                  "$uniqueFileName.jpg",
-                                  file.path);
-                          await UserSessionManager.changeProfileImage(imageUrl);
-                          //close alertDialog
-                          if (mounted) {
-                            Navigator.pop(context);
-                          }
-                          setState(() {});
-                        } catch (e) {}
-                      },
-                    ),
-                    const SizedBox(
-                      width: 20,
-                    ),
-                    //show username
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          UserSessionManager.user.username,
-                          style: const TextStyle(
-                              fontSize: 19, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        TextButton(
-                            onPressed: () {
-                              Navigator.pushNamed(
-                                  context, SetUsernameScreen.routeName);
-                            },
-                            child: const Text("Change Username"))
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+              builder: (context) => const EditProfileAlertDialog(),
             );
           },
           style: const ButtonStyle(
