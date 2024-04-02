@@ -109,10 +109,8 @@ class _GameBoardState extends State<GameBoard> {
             : room.whitePlayerUid;
 
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
-        if(currentUid == winnerUid) {
-          FirebaseFirestoreManager()
+        FirebaseFirestoreManager()
             .updateElo("have winner", winnerUid, currentUid);
-        }
         showDialog(
             context: context,
             builder: (context) => SizedBox(
@@ -192,7 +190,6 @@ class _GameBoardState extends State<GameBoard> {
         elo = 100;
 
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
-        if(currentUid == winnerUid)
         FirebaseFirestoreManager()
             .updateElo("have winner", winnerUid, currentUid);
 
