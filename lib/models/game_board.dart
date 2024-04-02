@@ -82,6 +82,8 @@ class _GameBoardState extends State<GameBoard> {
         .snapshots()
         .listen((event) {
       room = Room.fromMap(event.data()!);
+      print(room.gameCondition);
+      print(room.turn);
       board = hashBoardFromStrings(room.board);
       score = 0;
       for (int i = 0; i < 8; i++) {
@@ -111,10 +113,14 @@ class _GameBoardState extends State<GameBoard> {
               context: context,
               builder: (context) => AlertDialog(
                     title: const Text('CHECK MATE!'),
+                    content: Text(
+                        'Player ${!isWhiteTurn ? room.whitePlayerUsername : room.blackPlayerUsername} wins!'),
                     actions: [
-                      // play again button
                       TextButton(
-                          onPressed: resetGame, child: Text('Play Again')),
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
+                          child: Text('Exit')),
                     ],
                   ));
         } else if (room.gameCondition[1]) {
@@ -123,9 +129,11 @@ class _GameBoardState extends State<GameBoard> {
               builder: (context) => AlertDialog(
                     title: const Text('STATEMENT!'),
                     actions: [
-                      // play again button
                       TextButton(
-                          onPressed: resetGame, child: Text('Play Again')),
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
+                          child: Text('Exit')),
                     ],
                   ));
         }
@@ -528,8 +536,9 @@ class _GameBoardState extends State<GameBoard> {
     });
 
     // check if it's check mate
-    if (isCheckMate(!isWhiteTurn)) gameConditionList[0] = true;
-    if (isStatement(!isWhiteTurn)) gameConditionList[1] = true;
+    if (isCheckMate(!isWhiteTurn))
+      gameConditionList[0] = true;
+    else if (isStatement(!isWhiteTurn)) gameConditionList[1] = true;
     FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
       "board": hashBoardToString(board),
       "recentPosition": [

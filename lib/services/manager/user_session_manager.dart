@@ -264,6 +264,10 @@ class UserSessionManager {
     }
   }
 
+  static Future<void> deleteRoom(String roomId) async {
+    await FirebaseFirestore.instance.collection("rooms").doc(roomId).delete();
+  }
+
   static Future<void> requestMatch(String uid, String type) async {
     //TODO: implement requestMatch
     //send message match request to user
