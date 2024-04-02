@@ -10,8 +10,11 @@ import 'package:chess_flutter/services/widgets/custom_button.dart';
 import 'package:chess_flutter/services/widgets/custom_profile_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 
 class CreateGameAlertDialog extends StatelessWidget {
   final String roomType;
@@ -210,6 +213,7 @@ class EditProfileAlertDialog extends StatefulWidget {
 class _EditProfileAlertDialogState extends State<EditProfileAlertDialog> {
   @override
   Widget build(BuildContext context) {
+    double width = MediaQuery.of(context).size.width;
     return AlertDialog(
       actionsPadding: EdgeInsets.zero,
       contentPadding: EdgeInsets.zero,
@@ -222,15 +226,17 @@ class _EditProfileAlertDialogState extends State<EditProfileAlertDialog> {
         children: [
           Center(
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(30),
               child: GestureDetector(
                 child: Stack(
                   children: [
                     CustomProfileImage(
+                        width: width / 3,
+                        height: width / 3,
                         image: Image.network(
                             UserSessionManager.user.profileImagesUrl)),
                     Positioned.fill(
-                      top: 75,
+                      top: 110,
                       child: Container(
                           decoration: BoxDecoration(
                               borderRadius: const BorderRadius.only(
@@ -249,9 +255,8 @@ class _EditProfileAlertDialogState extends State<EditProfileAlertDialog> {
                               Text(
                                 'Change',
                                 style: TextStyle(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w500
-                                ),
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w500),
                               ),
                             ],
                           )),
@@ -262,13 +267,15 @@ class _EditProfileAlertDialogState extends State<EditProfileAlertDialog> {
                   ImagePicker imagePicker = ImagePicker();
                   XFile? file =
                       await imagePicker.pickImage(source: ImageSource.camera);
-              
+
                   if (file == null) return;
                   String uniqueFileName =
                       DateTime.now().millisecondsSinceEpoch.toString();
                   try {
                     String imageUrl = await FirebaseStorageManager.uploadFile(
-                        "images/profile-images", "$uniqueFileName.jpg", file.path);
+                        "images/profile-images",
+                        "$uniqueFileName.jpg",
+                        file.path);
                     await UserSessionManager.changeProfileImage(imageUrl);
                     setState(() {});
                   } catch (e) {}
@@ -276,28 +283,71 @@ class _EditProfileAlertDialogState extends State<EditProfileAlertDialog> {
               ),
             ),
           ),
-          Divider(
-            color: Colors.grey[700],
-            height: 0.0,
-          )
-          ,
           //show username
-          Row(
-            children: [
-              Text(
-                UserSessionManager.user.username,
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
-                style:
-                    const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-              ),
-            ],
+          const Padding(
+            padding: EdgeInsets.only(left: 20, bottom: 10),
+            child: Text(
+              "Username",
+              style: TextStyle(fontSize: 15, color: Colors.grey),
+            ),
           ),
-          TextButton(
-              onPressed: () {
-                Navigator.pushNamed(context, SetUsernameScreen.routeName);
-              },
-              child: const Text("Change Username")),
+          Padding(
+            padding: const EdgeInsets.only(left: 20, right: 20, bottom: 20, top: 5),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: Text(
+                        UserSessionManager.user.username,
+                        style: const TextStyle(
+                            fontSize: 18,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 10, bottom: 5),
+                      child: GestureDetector(
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.pushNamed(
+                              context, SetUsernameScreen.routeName);
+                        },
+                        child: const Row(
+                          children: [
+                            Icon(
+                              LucideIcons.edit3,
+                              color: Colors.blue,
+                              size: 15,
+                            ),
+                            Column(
+                              children: [
+                                Text(
+                                  "Edit",
+                                  style: TextStyle(
+                                    color: Colors.blue,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  ],
+                ),
+                const Divider(
+                  height: 0.0,
+                  color: Colors.grey,
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

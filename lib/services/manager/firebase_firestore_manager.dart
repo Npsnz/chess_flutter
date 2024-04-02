@@ -20,7 +20,7 @@ class FirebaseFirestoreManager {
     final data = await _firestore
         .collection("rooms")
         .where("roomId", isGreaterThanOrEqualTo: roomId)
-        .where("type", isEqualTo: "public")
+        .where("roomType", isEqualTo: "public")
         .get();
     return data.docs.map((doc) => doc.data()).toList();
   }
