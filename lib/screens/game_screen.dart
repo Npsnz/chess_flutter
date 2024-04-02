@@ -51,108 +51,117 @@ class _GameScreenState extends State<GameScreen> {
   @override
   Widget build(BuildContext context) {
     print(room.toMap());
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: bgColor,
-        centerTitle: true,
-        actions: [
-          IconButton(
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: Text('Confirm Action'),
-                  content: Text(room.status == "waiting"
-                      ? 'Are you sure you want to exit?'
-                      : 'Are you sure you want to resign?'),
-                  actions: [
-                    TextButton(
-                      onPressed: room.status == "waiting"
-                          ? () {
-                              Navigator.pop(context);
-                              Navigator.pushReplacementNamed(
-                                  context, HomeScreen.routeName);
-                              UserSessionManager.deleteRoom(room.roomId);
-                            }
-                          : () async {
-                              Navigator.pop(context);
-                              Map<String, dynamic> myOpponent =
-                                  await FirebaseFirestoreManager().getUserByUid(
-                                      FirebaseAuth.instance.currentUser!.uid ==
-                                              room.whitePlayerUid
-                                          ? room.blackPlayerUid
-                                          : room.whitePlayerUid);
-                              await FirebaseFirestore.instance
-                                  .collection("rooms")
-                                  .doc(room.roomId)
-                                  .update(
-                                {
-                                  "gameConditions": {
-                                    'resign': true,
-                                  },
-                                  "turn":
-                                      FirebaseAuth.instance.currentUser!.uid ==
-                                              room.whitePlayerUid
-                                          ? "White"
-                                          : "Black",
-                                  "roomType": myOpponent["profileImagesUrl"]
-                                },
-                              );
-                            },
-                      child: Text('Yes'),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text('No'),
-                    ),
-                  ],
-                ),
-              );
-            },
-            icon: Icon(
-              room.status == "waiting" ? Icons.close : Icons.flag,
-              size: 30,
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (didpop) {
+        showExitDialog(context);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          backgroundColor: bgColor,
+          centerTitle: true,
+          actions: [
+            IconButton(
+              onPressed: () {
+                showExitDialog(context);
+              },
+              icon: Icon(
+                room.status == "waiting" ? Icons.close : Icons.flag,
+                size: 30,
+              ),
             ),
+          ],
+          title: Text(
+            room.roomName,
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
-        ],
-        title: Text(
-          room.roomName,
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(6.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            (room.status == "waiting")
-                ? TopWidgetDetail(uid: "")
-                : (room.whitePlayerUid ==
-                        FirebaseAuth.instance.currentUser?.uid)
-                    ? TopWidgetDetail(uid: room.blackPlayerUid)
-                    : TopWidgetDetail(uid: room.whitePlayerUid),
-            room.whitePlayerUid == FirebaseAuth.instance.currentUser!.uid
-                ? GameBoard(
-                    isWhitePlayer: true,
-                    room: room,
-                  )
-                : room.blackPlayerUid == FirebaseAuth.instance.currentUser!.uid
-                    ? Transform.rotate(
-                        angle: pi, // 180 degrees in radians
-                        child: GameBoard(
-                          isWhitePlayer: false,
+        body: Padding(
+          padding: const EdgeInsets.all(6.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              (room.status == "waiting")
+                  ? TopWidgetDetail(uid: "")
+                  : (room.whitePlayerUid ==
+                          FirebaseAuth.instance.currentUser?.uid)
+                      ? TopWidgetDetail(uid: room.blackPlayerUid)
+                      : TopWidgetDetail(uid: room.whitePlayerUid),
+              room.whitePlayerUid == FirebaseAuth.instance.currentUser!.uid
+                  ? GameBoard(
+                      isWhitePlayer: true,
+                      room: room,
+                    )
+                  : room.blackPlayerUid ==
+                          FirebaseAuth.instance.currentUser!.uid
+                      ? Transform.rotate(
+                          angle: pi, // 180 degrees in radians
+                          child: GameBoard(
+                            isWhitePlayer: false,
+                            room: room,
+                          ),
+                        )
+                      : GameBoard(
+                          isWhitePlayer: true,
                           room: room,
                         ),
-                      )
-                    : GameBoard(
-                        isWhitePlayer: true,
-                        room: room,
-                      ),
-            const BottomWidgetDetail(),
-          ],
+              const BottomWidgetDetail(),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  void showExitDialog(BuildContext context) {
+    showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+              title: Text('Confirm Action'),
+              content: Text(room.status == "waiting"
+                  ? 'Are you sure you want to exit?'
+                  : 'Are you sure you want to resign?'),
+              actions: [
+                TextButton(
+                  onPressed: room.status == "waiting"
+                      ? () {
+                          Navigator.pop(context);
+                          Navigator.pushReplacementNamed(
+                              context, HomeScreen.routeName);
+                          UserSessionManager.deleteRoom(room.roomId);
+                        }
+                      : () async {
+                          Navigator.pop(context);
+                          Map<String, dynamic> myOpponent =
+                              await FirebaseFirestoreManager().getUserByUid(
+                                  FirebaseAuth.instance.currentUser!.uid ==
+                                          room.whitePlayerUid
+                                      ? room.blackPlayerUid
+                                      : room.whitePlayerUid);
+                          await FirebaseFirestore.instance
+                              .collection("rooms")
+                              .doc(room.roomId)
+                              .update(
+                            {
+                              "gameConditions": {
+                                'resign': true,
+                              },
+                              "turn": FirebaseAuth.instance.currentUser!.uid ==
+                                      room.whitePlayerUid
+                                  ? "White"
+                                  : "Black",
+                              "roomType": myOpponent["profileImagesUrl"]
+                            },
+                          );
+                        },
+                  child: Text('Yes'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text('No'),
+                ),
+              ],
+            ));
   }
 }
