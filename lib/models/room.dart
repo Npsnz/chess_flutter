@@ -16,6 +16,8 @@ class Room {
   final String _roomId;
   final String _roomType;
   List<dynamic> _board;
+  Map<String, dynamic> _whitePiecesTaken;
+  Map<String, dynamic> _blackPiecesTaken;
 
   Room({
     String whitePlayerUid = "",
@@ -28,10 +30,27 @@ class Room {
       'checkmate': false,
       'stalemate': false,
       'check': false,
+      'capture': false,
+      'castling': false,
+      'promotion': false,
     },
     Map<String, dynamic> gamePositions = const {
       'recentPosition': [-1, -1, -1, -1],
       'checkPosition': [-1, -1],
+    },
+    Map<String, dynamic> whitePiecesTaken = const {
+      'queen': 0,
+      'rook': 0,
+      'knight': 0,
+      'bishop': 0,
+      'pawn': 0,
+    },
+    Map<String, dynamic> blackPiecesTaken = const {
+      'queen': 0,
+      'rook': 0,
+      'knight': 0,
+      'bishop': 0,
+      'pawn': 0,
     },
     required String roomName,
     required String roomId,
@@ -41,6 +60,8 @@ class Room {
         _blackPlayerUid = blackPlayerUid,
         _whitePlayerUsername = whitePlayerUsername,
         _blackPlayerUsername = blackPlayerUsername,
+        _whitePiecesTaken = whitePiecesTaken,
+        _blackPiecesTaken = blackPiecesTaken,
         _turn = turn,
         _status = status,
         _gameConditions = gameConditions,
@@ -56,6 +77,8 @@ class Room {
       "blackPlayerUid": _blackPlayerUid,
       "whitePlayerUsername": _whitePlayerUsername,
       "blackPlayerUsername": _blackPlayerUsername,
+      "whitePiecesTaken": _whitePiecesTaken,
+      "blackPiecesTaken": _blackPiecesTaken,
       "turn": _turn,
       "status": _status,
       "gameConditions": _gameConditions,
@@ -81,6 +104,8 @@ class Room {
       board: data["board"],
       whitePlayerUsername: data["whitePlayerUsername"],
       blackPlayerUsername: data["blackPlayerUsername"],
+      whitePiecesTaken: data["whitePiecesTaken"],
+      blackPiecesTaken: data["blackPiecesTaken"],
       roomType: data["roomType"],
     );
   }
@@ -89,6 +114,8 @@ class Room {
   get blackPlayerUid => _blackPlayerUid;
   get whitePlayerUsername => _whitePlayerUsername;
   get blackPlayerUsername => _blackPlayerUsername;
+  get whitePiecesTaken => _whitePiecesTaken;
+  get blackPiecesTaken => _blackPiecesTaken;
   get turn => _turn;
   get status => _status;
   get gameConditions => _gameConditions;
