@@ -37,8 +37,10 @@ class _GameScreenState extends State<GameScreen> {
       if (room.whitePlayerUid != newRoom.whitePlayerUid ||
           room.blackPlayerUid != newRoom.blackPlayerUid) {
         print("เข้า");
-        
-        setState(() {room = newRoom;});
+
+        setState(() {
+          room = newRoom;
+        });
       }
     });
   }
@@ -58,26 +60,6 @@ class _GameScreenState extends State<GameScreen> {
           room.roomName,
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
-        actions: [
-          Row(
-            children: [
-              IconButton(
-                onPressed: () {},
-                icon: const Icon(
-                  Icons.remove_red_eye_outlined,
-                  size: 35,
-                ),
-              ),
-            ],
-          ),
-          const Text(
-            '3',
-            style: TextStyle(fontSize: 24),
-          ),
-          const SizedBox(
-            width: 10,
-          ),
-        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(6.0),

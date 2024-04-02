@@ -9,6 +9,7 @@ import 'package:chess_flutter/services/manager/firebase_firestore_manager.dart';
 import 'package:chess_flutter/services/manager/user_session_manager.dart';
 import 'package:chess_flutter/services/method/hash_board.dart';
 import 'package:chess_flutter/services/method/initializeBoard.dart';
+import 'package:chess_flutter/services/style/color.dart';
 import 'package:chess_flutter/services/style/seperate_square_method.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -148,36 +149,159 @@ class _GameBoardState extends State<GameBoard> {
           playNotifySound();
           showDialog(
               context: context,
-              builder: (context) => AlertDialog(
-                    title: const Text('CHECK MATE!'),
-                    content: Text(
-                        'Player ${!isWhiteTurn ? room.whitePlayerUsername : room.blackPlayerUsername} wins!'),
-                    actions: [
-                      TextButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                            Navigator.pushReplacementNamed(
-                                context, HomeScreen.routeName);
-                          },
-                          child: Text('Exit')),
-                    ],
+              builder: (context) => Container(
+                    width: 300,
+                    child: AlertDialog(
+                      backgroundColor: overlayColor,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.0)),
+                      title: const DefaultTextStyle(
+                        style: TextStyle(
+                          fontSize: 28.0, // Set the font size
+                          fontWeight: FontWeight.bold, // Set the font weight
+                          color: Color.fromARGB(
+                              255, 255, 255, 255), // Set the color
+                        ),
+                        child: Center(child: const Text('Check Mate')),
+                      ),
+                      content: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Winner',
+                            style: TextStyle(
+                              fontSize: 22.0,
+                              fontWeight: FontWeight.bold,
+                              color: const Color.fromARGB(255, 255, 255, 255),
+                            ),
+                          ),
+                          const SizedBox(height: 10.0),
+                          Image.asset(
+                            'assets/images/Aron.png', // Path to your winner image
+                            width: 100.0, // Set the width
+                            height: 100.0, // Set the height
+                          ),
+                          const SizedBox(height: 10.0),
+                          Text(
+                            '${!isWhiteTurn ? room.whitePlayerUsername : room.blackPlayerUsername} wins!',
+                            style: TextStyle(
+                              fontSize: 22.0,
+                              fontWeight: FontWeight.bold,
+                              color: const Color.fromARGB(255, 255, 255, 255),
+                            ),
+                          ),
+                        ],
+                      ),
+                      actions: [
+                        Center(
+                          child: TextButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              Navigator.pushReplacementNamed(
+                                  context, HomeScreen.routeName);
+                            },
+                            child: DefaultTextStyle(
+                              style: TextStyle(
+                                fontSize: 18.0, // Set the font size
+                                fontWeight:
+                                    FontWeight.bold, // Set the font weight
+                                color: const Color.fromARGB(
+                                    255, 255, 255, 255), // Set the color
+                              ),
+                              child: const Text('Exit'),
+                            ),
+                            style: TextButton.styleFrom(
+                              backgroundColor: Color(
+                                  0xff485061), // This is the background color of the button
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ));
         } else if (room.gameConditions['stalemate']) {
+          String winnerUid =
+              !isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
+          String currentUid = FirebaseAuth.instance.currentUser!.uid;
+          FirebaseFirestoreManager().updateElo("Draw", winnerUid, currentUid);
           UserSessionManager.deleteRoom(room.roomId);
           playNotifySound();
           showDialog(
               context: context,
-              builder: (context) => AlertDialog(
-                    title: const Text('STATEMENT!'),
-                    actions: [
-                      TextButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                            Navigator.pushReplacementNamed(
-                                context, HomeScreen.routeName);
-                          },
-                          child: Text('Exit')),
-                    ],
+              builder: (context) => Container(
+                    width: 300,
+                    child: AlertDialog(
+                      backgroundColor: overlayColor,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.0)),
+                      title: const DefaultTextStyle(
+                        style: TextStyle(
+                          fontSize: 28.0, // Set the font size
+                          fontWeight: FontWeight.bold, // Set the font weight
+                          color: Color.fromARGB(
+                              255, 255, 255, 255), // Set the color
+                        ),
+                        child: Center(child: const Text('Stalemate')),
+                      ),
+                      content: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Draw',
+                            style: TextStyle(
+                              fontSize: 22.0,
+                              fontWeight: FontWeight.bold,
+                              color: const Color.fromARGB(255, 255, 255, 255),
+                            ),
+                          ),
+                          const SizedBox(height: 10.0),
+                          Row(
+                            children: [
+                              Image.asset(
+                                'assets/images/Aron.png', // Path to your winner image
+                                width: 100.0, // Set the width
+                                height: 100.0, // Set the height
+                              ),
+                              SizedBox(
+                                width: 10.0,
+                              ),
+                              Image.asset(
+                                'assets/images/Aron.png', // Path to your winner image
+                                width: 100.0, // Set the width
+                                height: 100.0, // Set the height
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      actions: [
+                        Center(
+                          child: TextButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              Navigator.pushReplacementNamed(
+                                  context, HomeScreen.routeName);
+                            },
+                            child: DefaultTextStyle(
+                              style: TextStyle(
+                                fontSize: 18.0, // Set the font size
+                                fontWeight:
+                                    FontWeight.bold, // Set the font weight
+                                color: const Color.fromARGB(
+                                    255, 255, 255, 255), // Set the color
+                              ),
+                              child: const Text('Exit'),
+                            ),
+                            style: TextButton.styleFrom(
+                              backgroundColor: Color(
+                                  0xff485061), // This is the background color of the button
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ));
         }
         gameConditionList = [false, false, false, false, false, false];
@@ -860,31 +984,65 @@ class _GameBoardState extends State<GameBoard> {
         context: context,
         builder: (BuildContext context) {
           return SimpleDialog(
-            title: const Text('Select a piece'),
+            title: const Text('Choose a piece'),
             children: <Widget>[
-              SimpleDialogOption(
-                onPressed: () {
-                  Navigator.pop(context, Rook(isWhite: isWhite));
-                },
-                child: const Text('Rook'),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  SimpleDialogOption(
+                    onPressed: () {
+                      Navigator.pop(context, Queen(isWhite: isWhite));
+                    },
+                    child: Image.asset(
+                      isWhite
+                          ? 'assets/images/w_queen.png'
+                          : 'assets/images/b_queen.png',
+                      width: 50.0,
+                      height: 50.0,
+                    ),
+                  ),
+                  SimpleDialogOption(
+                    onPressed: () {
+                      Navigator.pop(context, Rook(isWhite: isWhite));
+                    },
+                    child: Image.asset(
+                      isWhite
+                          ? 'assets/images/w_rook.png'
+                          : 'assets/images/b_rook.png',
+                      width: 50.0,
+                      height: 50.0,
+                    ),
+                  ),
+                ],
               ),
-              SimpleDialogOption(
-                onPressed: () {
-                  Navigator.pop(context, Bishop(isWhite: isWhite));
-                },
-                child: const Text('Bishop'),
-              ),
-              SimpleDialogOption(
-                onPressed: () {
-                  Navigator.pop(context, Knight(isWhite: isWhite));
-                },
-                child: const Text('Knight'),
-              ),
-              SimpleDialogOption(
-                onPressed: () {
-                  Navigator.pop(context, Queen(isWhite: isWhite));
-                },
-                child: const Text('Queen'),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  SimpleDialogOption(
+                    onPressed: () {
+                      Navigator.pop(context, Bishop(isWhite: isWhite));
+                    },
+                    child: Image.asset(
+                      isWhite
+                          ? 'assets/images/w_bishop.png'
+                          : 'assets/images/b_bishop.png',
+                      width: 50.0,
+                      height: 50.0,
+                    ),
+                  ),
+                  SimpleDialogOption(
+                    onPressed: () {
+                      Navigator.pop(context, Knight(isWhite: isWhite));
+                    },
+                    child: Image.asset(
+                      isWhite
+                          ? 'assets/images/w_knight.png'
+                          : 'assets/images/b_knight.png',
+                      width: 50.0,
+                      height: 50.0,
+                    ),
+                  ),
+                ],
               ),
             ],
           );
