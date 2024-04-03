@@ -185,6 +185,10 @@ class _GameBoardState extends State<GameBoard> {
                             Navigator.pushReplacementNamed(
                                 context, HomeScreen.routeName);
                           },
+                          style: TextButton.styleFrom(
+                            backgroundColor: const Color(
+                                0xff485061), // This is the background color of the button
+                          ),
                           child: const DefaultTextStyle(
                             style: TextStyle(
                               fontSize: 18.0, // Set the font size
@@ -194,10 +198,6 @@ class _GameBoardState extends State<GameBoard> {
                                   255, 255, 255, 255), // Set the color
                             ),
                             child: Text('Exit'),
-                          ),
-                          style: TextButton.styleFrom(
-                            backgroundColor: const Color(
-                                0xff485061), // This is the background color of the button
                           ),
                         ),
                       ),
