@@ -199,8 +199,8 @@ class _GameBoardState extends State<GameBoard> {
       if (room.gameConditions['checkmate']) {
         calculatePoints();
         String winnerUid;
-        winnerUid = !isWhiteTurn ? room.blackPlayerUid : room.whitePlayerUid;
-        double DP = isWhiteTurn ? P2 : P1;
+        winnerUid = isWhiteTurn ? room.blackPlayerUid : room.whitePlayerUid;
+        double DP = !isWhiteTurn ? P2 : P1;
 
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
         if (isGameEnd == false) {
@@ -285,12 +285,12 @@ class _GameBoardState extends State<GameBoard> {
       if (room.gameConditions['stalemate']) {
         calculatePoints();
         String winnerUid =
-            !isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
+            isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
         double DP =
             FirebaseAuth.instance.currentUser!.uid == room.whitePlayerUid
-                ? P1
-                : P2;
+                ? P2
+                : P1;
         if (isGameEnd == false) {
           isGameEnd = true;
           FirebaseFirestoreManager()
@@ -869,7 +869,6 @@ class _GameBoardState extends State<GameBoard> {
         },
         "roomType": UserSessionManager.user.profileImagesUrl
       });
-      return;
     } else if (isStatement(!isWhiteTurn)) {
       gameConditionList[1] = true;
       FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
@@ -884,7 +883,6 @@ class _GameBoardState extends State<GameBoard> {
         },
         "roomType": UserSessionManager.user.profileImagesUrl
       });
-      return;
     }
 
     changeTurn();
