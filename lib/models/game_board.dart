@@ -857,32 +857,9 @@ class _GameBoardState extends State<GameBoard> {
     // check if it's check mate
     if (isCheckMate(!isWhiteTurn)) {
       gameConditionList[0] = true;
-      FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
-        "gameConditions": {
-          'checkmate': gameConditionList[0],
-          'stalemate': gameConditionList[1],
-          'check': gameConditionList[2],
-          'capture': gameConditionList[3],
-          'castling': gameConditionList[4],
-          'promotion': gameConditionList[5],
-          'resign': false,
-        },
-        "roomType": UserSessionManager.user.profileImagesUrl
-      });
     } else if (isStatement(!isWhiteTurn)) {
       gameConditionList[1] = true;
-      FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
-        "gameConditions": {
-          'checkmate': gameConditionList[0],
-          'stalemate': gameConditionList[1],
-          'check': gameConditionList[2],
-          'capture': gameConditionList[3],
-          'castling': gameConditionList[4],
-          'promotion': gameConditionList[5],
-          'resign': false,
-        },
-        "roomType": UserSessionManager.user.profileImagesUrl
-      });
+    
     }
 
     changeTurn();
@@ -916,6 +893,7 @@ class _GameBoardState extends State<GameBoard> {
         "whitePiecesTaken": whitePiecesTaken,
         "blackPiecesTaken": blackPiecesTaken,
         "turn": room.blackPlayerUid,
+        if(gameConditionList[0] || gameConditionList[1]) "roomType" :UserSessionManager.user.profileImagesUrl,
       });
     } else {
       room.turn = room.whitePlayerUid;
@@ -942,6 +920,7 @@ class _GameBoardState extends State<GameBoard> {
         "whitePiecesTaken": whitePiecesTaken,
         "blackPiecesTaken": blackPiecesTaken,
         "turn": room.whitePlayerUid,
+        if(gameConditionList[0] || gameConditionList[1]) "roomType" :UserSessionManager.user.profileImagesUrl,
       });
     }
     isWhiteTurn = !isWhiteTurn;
