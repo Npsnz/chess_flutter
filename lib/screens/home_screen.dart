@@ -1143,7 +1143,7 @@ class _SettingsPageState extends State<SettingsPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 createStatisticItem(103 + 2, 160 + 3,
-                    UserSessionManager.user.elo.toString(), "Highest Elo"),
+                    UserSessionManager.user.elo.toString(), "Current Elo"),
                 createStatisticItem(
                     103 + 2,
                     94 + 3,
