@@ -221,7 +221,7 @@ class UserSessionManager {
         roomId: roomId,
         board: boardString,
         roomType: roomType,
-        whitePlayerElo: userElo,
+        whitePlayerElo: userElo.toString(),
         playerImgUrl2 : _user!.profileImagesUrl
       );
     } else {
@@ -232,7 +232,7 @@ class UserSessionManager {
         roomId: roomId,
         board: boardString,
         roomType: roomType,
-        blackPlayerElo: userElo,
+        blackPlayerElo: userElo.toString(),
         playerImgUrl1 : _user!.profileImagesUrl
       );
     }

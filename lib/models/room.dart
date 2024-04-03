@@ -8,8 +8,8 @@ class Room {
   String _blackPlayerUid;
   String _whitePlayerUsername;
   String _blackPlayerUsername;
-  int _whitePlayerElo;
-  int _blackPlayerElo;
+  String _whitePlayerElo;
+  String _blackPlayerElo;
   String _turn;
   String _status;
   Map<String, dynamic> _gameConditions;
@@ -30,8 +30,8 @@ class Room {
     String status = "waiting",
     String whitePlayerUsername = "",
     String blackPlayerUsername = "",
-    int whitePlayerElo = -1,
-    int blackPlayerElo = -1,
+    String whitePlayerElo = "",
+    String blackPlayerElo = "",
     Map<String, dynamic> gameConditions = const {
       'checkmate': false,
       'stalemate': false,
