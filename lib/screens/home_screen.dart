@@ -166,6 +166,16 @@ class _HomePageState extends State<HomePage> {
                 ));
               }
               if (searchRoomIdBar.roomIdController.text.isEmpty) {
+                if (roomList.isEmpty) {
+                  return Expanded(
+                    child: ListView(
+                      padding: EdgeInsets.zero,
+                      children: [
+                        Center(child: const Text("No remaining games.")),
+                      ],
+                    ),
+                  );
+                }
                 return FutureBuilder(
                   future:
                       FirebaseFirestoreManager().fetchRoomListData(roomList),
