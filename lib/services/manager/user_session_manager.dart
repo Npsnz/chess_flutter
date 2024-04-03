@@ -214,27 +214,25 @@ class UserSessionManager {
     var docRef = FirebaseFirestore.instance.collection("rooms").doc(roomId);
     if (isWhitePlayer) {
       room = Room(
-        roomName: roomName,
-        whitePlayerUid: userUid,
-        whitePlayerUsername: _user!.username,
-        turn: userUid,
-        roomId: roomId,
-        board: boardString,
-        roomType: roomType,
-        whitePlayerElo: userElo.toString(),
-        playerImgUrl2 : _user!.profileImagesUrl
-      );
+          roomName: roomName,
+          whitePlayerUid: userUid,
+          whitePlayerUsername: _user!.username,
+          turn: userUid,
+          roomId: roomId,
+          board: boardString,
+          roomType: roomType,
+          whitePlayerElo: userElo.toString(),
+          playerImgUrl2: _user!.profileImagesUrl);
     } else {
       room = Room(
-        roomName: roomName,
-        blackPlayerUid: userUid,
-        blackPlayerUsername: _user!.username,
-        roomId: roomId,
-        board: boardString,
-        roomType: roomType,
-        blackPlayerElo: userElo.toString(),
-        playerImgUrl1 : _user!.profileImagesUrl
-      );
+          roomName: roomName,
+          blackPlayerUid: userUid,
+          blackPlayerUsername: _user!.username,
+          roomId: roomId,
+          board: boardString,
+          roomType: roomType,
+          blackPlayerElo: userElo.toString(),
+          playerImgUrl1: _user!.profileImagesUrl);
     }
     await docRef.set(room.toMap());
     return room;
@@ -258,7 +256,7 @@ class UserSessionManager {
           "turn": FirebaseAuth.instance.currentUser!.uid,
           "status": "playing",
           "whitePlayerElo": _user!.elo.toString(),
-          "playerImgUrl2" : _user!.profileImagesUrl
+          "playerImgUrl2": _user!.profileImagesUrl
         });
       } else if (data["blackPlayerUid"] == "") {
         await FirebaseFirestore.instance
@@ -269,13 +267,14 @@ class UserSessionManager {
           "blackPlayerUsername": _user!.username,
           "status": "playing",
           "blackPlayerElo": _user!.elo.toString(),
-          "playerImgUrl1" : _user!.profileImagesUrl
+          "playerImgUrl1": _user!.profileImagesUrl
         });
       }
     }
   }
 
   static Future<void> deleteRoom(String roomId) async {
+    await Future.delayed(Duration(seconds: 10));
     await FirebaseFirestore.instance.collection("rooms").doc(roomId).delete();
   }
 
