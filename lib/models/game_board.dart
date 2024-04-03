@@ -199,8 +199,8 @@ class _GameBoardState extends State<GameBoard> {
       if (room.gameConditions['checkmate']) {
         calculatePoints();
         String winnerUid;
-        winnerUid = isWhiteTurn ? room.blackPlayerUid : room.whitePlayerUid;
-        double DP = !isWhiteTurn ? P2 : P1;
+        winnerUid = !isWhiteTurn ? room.blackPlayerUid : room.whitePlayerUid;
+        double DP = isWhiteTurn ? P2 : P1;
 
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
         if (isGameEnd == false) {
@@ -285,12 +285,12 @@ class _GameBoardState extends State<GameBoard> {
       if (room.gameConditions['stalemate']) {
         calculatePoints();
         String winnerUid =
-            isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
+            !isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
         double DP =
             FirebaseAuth.instance.currentUser!.uid == room.whitePlayerUid
-                ? P2
-                : P1;
+                ? P1
+                : P2;
         if (isGameEnd == false) {
           isGameEnd = true;
           FirebaseFirestoreManager()
@@ -857,9 +857,34 @@ class _GameBoardState extends State<GameBoard> {
     // check if it's check mate
     if (isCheckMate(!isWhiteTurn)) {
       gameConditionList[0] = true;
+      FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
+        "gameConditions": {
+          'checkmate': gameConditionList[0],
+          'stalemate': gameConditionList[1],
+          'check': gameConditionList[2],
+          'capture': gameConditionList[3],
+          'castling': gameConditionList[4],
+          'promotion': gameConditionList[5],
+          'resign': false,
+        },
+        "roomType": UserSessionManager.user.profileImagesUrl
+      });
+      return;
     } else if (isStatement(!isWhiteTurn)) {
       gameConditionList[1] = true;
-    
+      FirebaseFirestore.instance.collection("rooms").doc(room.roomId).update({
+        "gameConditions": {
+          'checkmate': gameConditionList[0],
+          'stalemate': gameConditionList[1],
+          'check': gameConditionList[2],
+          'capture': gameConditionList[3],
+          'castling': gameConditionList[4],
+          'promotion': gameConditionList[5],
+          'resign': false,
+        },
+        "roomType": UserSessionManager.user.profileImagesUrl
+      });
+      return;
     }
 
     changeTurn();
@@ -893,7 +918,6 @@ class _GameBoardState extends State<GameBoard> {
         "whitePiecesTaken": whitePiecesTaken,
         "blackPiecesTaken": blackPiecesTaken,
         "turn": room.blackPlayerUid,
-        if(gameConditionList[0] || gameConditionList[1]) "roomType" :UserSessionManager.user.profileImagesUrl,
       });
     } else {
       room.turn = room.whitePlayerUid;
@@ -920,7 +944,6 @@ class _GameBoardState extends State<GameBoard> {
         "whitePiecesTaken": whitePiecesTaken,
         "blackPiecesTaken": blackPiecesTaken,
         "turn": room.whitePlayerUid,
-        if(gameConditionList[0] || gameConditionList[1]) "roomType" :UserSessionManager.user.profileImagesUrl,
       });
     }
     isWhiteTurn = !isWhiteTurn;
