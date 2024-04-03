@@ -91,6 +91,11 @@ class _GameBoardState extends State<GameBoard> {
   final player = AudioPlayer();
   bool isGameEnd = false;
 
+  int myElo = 0;
+  int K = 30;
+  double P1 = 0.5;
+  double P2 = 0.5;
+
   @override
   void initState() {
     super.initState();
@@ -98,32 +103,16 @@ class _GameBoardState extends State<GameBoard> {
     board = initializeBoard();
     room = widget.room;
     isWhiteTurn = (room.turn == room.whitePlayerUid);
-    int myElo = FirebaseAuth.instance.currentUser!.uid == room.whitePlayerUid
-        ? int.parse(room.whitePlayerElo)
-        : int.parse(room.blackPlayerElo);
-    int K = 30;
-    double P1 = 1.0 /
-        (1.0 +
-            pow(
-                10,
-                ((int.parse(room.whitePlayerElo) -
-                        int.parse(room.blackPlayerElo)) /
-                    400)));
-    double P2 = 1.0 /
-        (1.0 +
-            pow(
-                10,
-                ((int.parse(room.blackPlayerElo) -
-                        int.parse(room.whitePlayerElo)) /
-                    400)));
     FirebaseFirestore.instance
         .collection("rooms")
         .doc(room.roomId)
         .snapshots()
         .listen((event) {
       room = Room.fromMap(event.data()!);
+
       if (room.gameConditions["resign"]) {
         playNotifySound();
+        calculatePoints();
         String winnerUid;
         winnerUid =
             room.turn == "White" ? room.blackPlayerUid : room.whitePlayerUid;
@@ -208,6 +197,7 @@ class _GameBoardState extends State<GameBoard> {
         return;
       }
       if (room.gameConditions['checkmate']) {
+        calculatePoints();
         String winnerUid;
         winnerUid = !isWhiteTurn ? room.blackPlayerUid : room.whitePlayerUid;
         double DP = isWhiteTurn ? P2 : P1;
@@ -293,6 +283,7 @@ class _GameBoardState extends State<GameBoard> {
         return;
       }
       if (room.gameConditions['stalemate']) {
+        calculatePoints();
         String winnerUid =
             !isWhiteTurn ? room.whitePlayerUid : room.blackPlayerUid;
         String currentUid = FirebaseAuth.instance.currentUser!.uid;
@@ -1207,18 +1198,25 @@ class _GameBoardState extends State<GameBoard> {
     setState(() {});
   }
 
-  int calculatePoints() {
-    int points = 0;
-
-    for (List<ChessPiece?> row in board) {
-      for (ChessPiece? piece in row) {
-        if (piece != Null) {
-          points += piece!.isWhite ? piece.point : -piece.point;
-        }
-      }
-    }
-
-    return points;
+  void calculatePoints() {
+    myElo = FirebaseAuth.instance.currentUser!.uid == room.whitePlayerUid
+        ? int.parse(room.whitePlayerElo)
+        : int.parse(room.blackPlayerElo);
+    K = 30;
+    P1 = 1.0 /
+        (1.0 +
+            pow(
+                10,
+                ((int.parse(room.whitePlayerElo) -
+                        int.parse(room.blackPlayerElo)) /
+                    400)));
+    P2 = 1.0 /
+        (1.0 +
+            pow(
+                10,
+                ((int.parse(room.blackPlayerElo) -
+                        int.parse(room.whitePlayerElo)) /
+                    400)));
   }
 
   Future<void> playMoveSound() async {
