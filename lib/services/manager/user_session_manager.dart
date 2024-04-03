@@ -209,7 +209,7 @@ class UserSessionManager {
     String userUid = FirebaseAuth.instance.currentUser!.uid;
     List<List<ChessPiece?>> board = initializeBoard();
     List<dynamic> boardString = hashBoardToString(board, [-1, -1]);
-    String userElo = _user!.elo.toString();
+    int userElo = _user!.elo;
 
     var docRef = FirebaseFirestore.instance.collection("rooms").doc(roomId);
     if (isWhitePlayer) {
